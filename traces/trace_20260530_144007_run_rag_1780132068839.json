@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780132068839",
+  "name": "an1_app.rag.run_rag",
+  "query": "What was Sariputta's reflection on who a monk should respect and rely upon?",
+  "start_time": 1780132068.839365,
+  "status": "success",
+  "end_time": 1780132207.7846262,
+  "duration_ms": 138945.2612400055,
+  "chunks_count": 8,
+  "answer_length": 780,
+  "answer_preview": "Sariputta reflected that a monk should respect and rely upon the teacher, Dhamma, Sangha, training, concentration, earnestness, and goodwill (AN 7.7.66). The Buddha confirmed this reflection, stating "
+}

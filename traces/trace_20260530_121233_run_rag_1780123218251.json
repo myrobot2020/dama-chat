@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780123218251",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the five specific disadvantages for a monk who falls asleep without mindfulness?",
+  "start_time": 1780123218.2511902,
+  "status": "success",
+  "end_time": 1780123353.0645776,
+  "duration_ms": 134813.38739395142,
+  "chunks_count": 6,
+  "answer_length": 649,
+  "answer_preview": "The Buddha explains five disadvantages for a monk who falls asleep without mindfulness (AN 1.2). These are:\n- He sleeps and wakes badly.\n- He sees evil visions.\n- Devas do not guard him.\n- Impurity is"
+}

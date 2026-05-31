@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780252390250",
+  "name": "an1_app.rag.run_rag",
+  "query": "How can a resident monk be of great service to fellow residents?",
+  "start_time": 1780252390.2502658,
+  "status": "success",
+  "end_time": 1780252423.0420442,
+  "duration_ms": 32791.778326034546,
+  "chunks_count": 1,
+  "answer_length": 381,
+  "answer_preview": "A resident monk can be of great service to fellow residents by being virtuous (AN 5.24.234), much learned in the Dhamma and Vinaya (AN 5.24.234), repairing things that are broken or dilapidated (AN 5."
+}

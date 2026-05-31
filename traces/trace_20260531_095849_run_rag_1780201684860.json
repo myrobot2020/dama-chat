@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780201684860",
+  "name": "an1_app.rag.run_rag",
+  "query": "How does failing in morals lead to a loss of wealth, according to this sutta?",
+  "start_time": 1780201684.8601887,
+  "status": "success",
+  "end_time": 1780201729.805864,
+  "duration_ms": 44945.67537307739,
+  "chunks_count": 8,
+  "answer_length": 501,
+  "answer_preview": "According to the sutta AN 5.22.213, a person who fails in morals can suffer much loss of wealth through neglect (AN 5.22.213). This is because when one breaks the precepts and indulges in activities l"
+}

@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780131351638",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the dangers of a monk spending too much time in the company of families?",
+  "start_time": 1780131351.6380608,
+  "status": "success",
+  "end_time": 1780131444.6492798,
+  "duration_ms": 93011.2190246582,
+  "chunks_count": 9,
+  "answer_length": 917,
+  "answer_preview": "Spending too much time in the company of families can lead to several dangers for a monk. According to the sutta (AN 5.23.226), these include:\n\n1. Living without joy in the holy life.\n2. Committing so"
+}

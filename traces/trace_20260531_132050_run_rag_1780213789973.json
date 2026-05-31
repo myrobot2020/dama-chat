@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780213789973",
+  "name": "an1_app.rag.run_rag",
+  "query": "What did the Buddha explain to the ascetic Vappa regarding the waning of ignorance and the flow of painful asavas in AN 20.1.95?",
+  "start_time": 1780213789.973395,
+  "status": "success",
+  "end_time": 1780213850.2034578,
+  "duration_ms": 60230.06272315979,
+  "chunks_count": 3,
+  "answer_length": 561,
+  "answer_preview": "The Buddha explained to the ascetic Vappa that if a person stops doing actions causing vexation and distress (AN 20.1.95), those painful asavas will not arise again in future time (cAN 20.1.95). This "
+}

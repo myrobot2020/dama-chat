@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780249544457",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the dangers of a monk spending too much time in the company of families?",
+  "start_time": 1780249544.4574242,
+  "status": "success",
+  "end_time": 1780249577.791857,
+  "duration_ms": 33334.43284034729,
+  "chunks_count": 1,
+  "answer_length": 428,
+  "answer_preview": "The provided excerpt (AN 5.23.226) states that a monk who spends too much time in the company of families may face five disadvantages:\n   1. He often sees women and from this companionship comes intim"
+}

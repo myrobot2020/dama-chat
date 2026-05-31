@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780144725216",
+  "name": "an1_app.rag.run_rag",
+  "query": "A monk spending too much time with families faces three dangers. Which of these is reversible, and which is irreversible in terms of monastic standing?",
+  "start_time": 1780144725.2162898,
+  "status": "success",
+  "end_time": 1780144810.5157926,
+  "duration_ms": 85299.50284957886,
+  "chunks_count": 12,
+  "answer_length": 608,
+  "answer_preview": "The provided excerpts suggest that a monk who spends too much time with families faces three main disadvantages:\n\n1. Living the holy life without joy (irreversible in terms of monastic standing) - (AN"
+}

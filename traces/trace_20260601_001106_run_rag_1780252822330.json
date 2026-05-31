@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780252822330",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the five kinds of stinginess, and how does the teacher's commentary explain the meanest one?",
+  "start_time": 1780252822.3308392,
+  "status": "success",
+  "end_time": 1780252866.0922625,
+  "duration_ms": 43761.42334938049,
+  "chunks_count": 1,
+  "answer_length": 634,
+  "answer_preview": "1. The five kinds of stinginess are: wealth, family, fame, physical pleasures, and Dhamma (cAN 5.26.254).\n2. The teacher's commentary explains that the meanest one is the stinginess of Dhamma. This is"
+}

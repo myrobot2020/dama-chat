@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780251960168",
+  "name": "an1_app.rag.run_rag",
+  "query": "What does the teacher's commentary say about lay persons who abuse or revile Aryans?",
+  "start_time": 1780251960.1682158,
+  "status": "success",
+  "end_time": 1780252000.0120256,
+  "duration_ms": 39843.809843063354,
+  "chunks_count": 1,
+  "answer_length": 392,
+  "answer_preview": "The teacher's commentary states that lay persons who abuse or revile Aryans may face expulsion, a definite hindrance, committing a foul offense, being stricken by a grievous disease or illness, or dyi"
+}

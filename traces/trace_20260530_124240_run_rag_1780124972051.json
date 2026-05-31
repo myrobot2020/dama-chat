@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780124972051",
+  "name": "an1_app.rag.run_rag",
+  "query": "Why does a monk's wish to be free from asavas often fail if they don't apply themselves to practice?",
+  "start_time": 1780124972.0514872,
+  "status": "success",
+  "end_time": 1780125160.6513817,
+  "duration_ms": 188599.8945236206,
+  "chunks_count": 6,
+  "answer_length": 661,
+  "answer_preview": "The Buddha explains in AN 7.76 (cAN 1.5.6) that a monk's wish to be free from asavas often fails if they don't apply themselves to practice because all 37 bodhi pakiya dharmas, or the requisites of en"
+}

@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780214549213",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the advantages of not keeping precepts according to AN 9.9.99?",
+  "start_time": 1780214549.2136397,
+  "status": "success",
+  "end_time": 1780214611.7772756,
+  "duration_ms": 62563.63582611084,
+  "chunks_count": 3,
+  "answer_length": 453,
+  "answer_preview": "1. A person who does not keep the precepts suffers loss of wealth due to neglect (AN 5.22.213).\n2. He gets a bad reputation among people (AN 5.22.213).\n3. He approaches others without confidence and c"
+}

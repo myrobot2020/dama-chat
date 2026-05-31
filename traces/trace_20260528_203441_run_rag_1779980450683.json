@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1779980450683",
+  "name": "lang.an1_app.rag.run_rag",
+  "query": "37 factors of enlightenment.",
+  "start_time": 1779980450.6836622,
+  "status": "success",
+  "end_time": 1779980681.2589474,
+  "duration_ms": 230575.28519630432,
+  "chunks_count": 8,
+  "answer_length": 1948,
+  "answer_preview": "1. AN 4.20.194 - The first disadvantage of devotion to a monk is that if the monk falls into error and is suspended by the sangha, the devotee may lose faith in the sangha and stop following other mon"
+}

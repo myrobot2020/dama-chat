@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780127280704",
+  "name": "an1_app.rag.run_rag",
+  "query": "What did the Buddha tell the ascetic Vappa about the waning of ignorance and the flow of asavas?",
+  "start_time": 1780127280.7042341,
+  "status": "success",
+  "end_time": 1780127593.705941,
+  "duration_ms": 313001.7068386078,
+  "chunks_count": 9,
+  "answer_length": 569,
+  "answer_preview": "The Buddha told Vappa in AN 20.1.95 that if a person stops doing evil deeds, the painful asavas (unwholesome mental states) will not arise again for him because he wears out his former deeds by consta"
+}

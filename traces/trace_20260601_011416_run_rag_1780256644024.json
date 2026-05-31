@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780256644024",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the five specific disadvantages for a monk who falls asleep without mindfulness?",
+  "start_time": 1780256644.0248108,
+  "status": "success",
+  "end_time": 1780256656.4347434,
+  "duration_ms": 12409.932613372803,
+  "chunks_count": 0,
+  "answer_length": 87,
+  "answer_preview": "This query is not supported by the retrieved canonical or traditional commentary texts."
+}

@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780197865974",
+  "name": "an1_app.rag.run_rag",
+  "query": "What is mindfulness?",
+  "start_time": 1780197865.974837,
+  "status": "success",
+  "end_time": 1780197922.9967525,
+  "duration_ms": 57021.915435791016,
+  "chunks_count": 0,
+  "answer_length": 507,
+  "answer_preview": "Mindfulness is the intentional, non-judgmental awareness of experiences as they happen. This concept is explained in the Satipatthana Sutta (AN 9.10), where the Buddha describes mindfulness as one of "
+}

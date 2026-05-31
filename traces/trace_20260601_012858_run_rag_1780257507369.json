@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780257507369",
+  "name": "an1_app.rag.run_rag",
+  "query": "What five consequences should a monk expect if they abuse or revile an Aryan?",
+  "start_time": 1780257507.3691034,
+  "status": "success",
+  "end_time": 1780257538.6102242,
+  "duration_ms": 31241.1208152771,
+  "chunks_count": 1,
+  "answer_length": 444,
+  "answer_preview": "Based on the traditional commentary (cAN 5.22.211), a monk who abuses or reviles an Aryan can expect five consequences:\n\n1. Expulsion from the Sangha (the community of monks).\n2. A definite hindrance "
+}

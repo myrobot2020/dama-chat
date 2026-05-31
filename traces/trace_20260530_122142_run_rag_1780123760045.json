@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780123760045",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the dangers of a monk spending too much time in the company of families?",
+  "start_time": 1780123760.0457716,
+  "status": "success",
+  "end_time": 1780123902.7287,
+  "duration_ms": 142682.92832374573,
+  "chunks_count": 6,
+  "answer_length": 929,
+  "answer_preview": "The Buddha warns monks about spending too much time with families in AN 1 (cAN 1). He mentions five disadvantages: a monk may live unhappily, commit offenses, or abandon the training and return to lay"
+}

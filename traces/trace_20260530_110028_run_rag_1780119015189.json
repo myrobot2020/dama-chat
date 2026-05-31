@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780119015189",
+  "name": "an1_app.rag.run_rag",
+  "query": "What did the Buddha say about the end of the world?",
+  "start_time": 1780119015.1890473,
+  "status": "success",
+  "end_time": 1780119028.13955,
+  "duration_ms": 12950.502634048462,
+  "chunks_count": 11,
+  "answer_length": 311,
+  "answer_preview": "LLM error: HTTPConnectionPool(host='localhost', port=11434): Max retries exceeded with url: /api/chat (Caused by NewConnectionError(\"HTTPConnection(host='localhost', port=11434): Failed to establish a"
+}

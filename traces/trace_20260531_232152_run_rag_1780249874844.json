@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780249874844",
+  "name": "an1_app.rag.run_rag",
+  "query": "Why does a monk's wish to be free from asavas often fail if they don't apply themselves to practice?",
+  "start_time": 1780249874.8449943,
+  "status": "success",
+  "end_time": 1780249912.0621104,
+  "duration_ms": 37217.11611747742,
+  "chunks_count": 1,
+  "answer_length": 512,
+  "answer_preview": "A monk's wish to be free from asavas often fails if they don't apply themselves to practice because they lack the development of the 37 requisites of enlightenment (AN 7.7.67). These include the 4 fou"
+}

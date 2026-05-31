@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780253241968",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the modern psychological benefits of mindfulness?",
+  "start_time": 1780253241.9689379,
+  "status": "success",
+  "end_time": 1780253267.982773,
+  "duration_ms": 26013.835191726685,
+  "chunks_count": 1,
+  "answer_length": 100,
+  "answer_preview": "The provided excerpts do not contain information about modern psychological benefits of mindfulness."
+}

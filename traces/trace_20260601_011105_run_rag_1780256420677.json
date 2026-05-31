@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780256420677",
+  "name": "an1_app.rag.run_rag",
+  "query": "What did the Buddha say about stinginess with tech-knowledge like coding?",
+  "start_time": 1780256420.6777768,
+  "status": "success",
+  "end_time": 1780256465.0964925,
+  "duration_ms": 44418.715715408325,
+  "chunks_count": 1,
+  "answer_length": 640,
+  "answer_preview": "The Buddha did not explicitly discuss stinginess with tech-knowledge like coding in the canonical texts. However, according to the traditional commentary (cAN 5.26.254), the Buddha spoke about stingin"
+}

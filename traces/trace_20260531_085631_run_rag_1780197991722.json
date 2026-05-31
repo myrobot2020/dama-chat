@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780197991722",
+  "name": "an1_app.rag.run_rag",
+  "query": "What is mindfulness?",
+  "start_time": 1780197991.722637,
+  "status": "success",
+  "end_time": 1780197991.7226686,
+  "duration_ms": 0.03170967102050781,
+  "chunks_count": 0,
+  "answer_length": 0,
+  "answer_preview": ""
+}

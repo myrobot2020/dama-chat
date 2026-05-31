@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780213871902",
+  "name": "an1_app.rag.run_rag",
+  "query": "Why does a monk's wish to be free from asavas fail if they do not apply themselves to practice according to AN 7.7.67?",
+  "start_time": 1780213871.9025602,
+  "status": "success",
+  "end_time": 1780213935.864755,
+  "duration_ms": 63962.1946811676,
+  "chunks_count": 2,
+  "answer_length": 528,
+  "answer_preview": "A monk's wish to be free from asavas fails if they do not apply themselves to practice according to AN 7.7.67 because the buddha states that a person cannot attain destruction of the asavas without ma"
+}

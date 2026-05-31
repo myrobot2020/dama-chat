@@ -1,0 +1,580 @@
+[
+  {
+    "conversation_id": "1",
+    "failure_type": "CITATION_FAILURE",
+    "root_cause": "Answer cites unrelated suttas (AN 7.7.67) and does not provide the specific passage for the flow of asavas.",
+    "confidence": 0.92,
+    "proposed_fix": "Enforce stricter citation filtering – reject any citation not present in the retrieved chunk list."
+  },
+  {
+    "conversation_id": "2",
+    "failure_type": "POOR_EXPLANATION",
+    "root_cause": "Answer repeats the same generic explanation and mixes multiple concepts without clear linkage to the ‘men of the leopard’s path’.",
+    "confidence": 0.88,
+    "proposed_fix": "Add a prompt template that asks for a concise definition followed by a single, concrete example."
+  },
+  {
+    "conversation_id": "3",
+    "failure_type": "POOR_EXPLANATION",
+    "root_cause": "Lists five disadvantages but the description is vague and does not match the source text; includes unrelated benefits.",
+    "confidence": 0.85,
+    "proposed_fix": "Adjust the prompt to require bullet‑point answers directly drawn from the source snippet."
+  },
+  {
+    "conversation_id": "4",
+    "failure_type": "CITATION_FAILURE",
+    "root_cause": "Cites multiple unrelated suttas (AN 5.22.213, 5.23.226, 5.25.250) for the same question, leading to over‑retrieval.",
+    "confidence": 0.90,
+    "proposed_fix": "Limit allowed citations to those whose suttaid matches the query’s target sutta."
+  },
+  {
+    "conversation_id": "5",
+    "failure_type": "POOR_EXPLANATION",
+    "root_cause": "Answer generalises “loss of wealth through neglect” without specific textual evidence.",
+    "confidence": 0.80,
+    "proposed_fix": "Request the LLM to quote the exact sentence from the source when describing consequences."
+  },
+  {
+    "conversation_id": "6",
+    "failure_type": "POOR_EXPLANATION",
+    "root_cause": "Answer enumerates five disadvantages but adds extra unrelated commentaryabout other suttas.",
+    "confidence": 0.84,
+    "proposed_fix": "Add a post‑processing step that strips any text after the first list of bullet points."
+  },
+  {
+    "conversation_id": "7",
+    "failure_type": "CITATION_FAILURE",
+    "root_cause": "Cites an unrelated sutta (AN 5.22.213) while answering about families, causing topic drift.",
+    "confidence": 0.89,
+    "proposed_fix": "Introduce a stricter allowed‑citation check that validates kind matches the query intent."
+  },
+  {
+    "conversation_id": "8",
+    "failure_type": "POOR_EXPLANATION",
+    "root_cause": "Answer provides a high‑level summary but mixes three different suttas, blurring the core advice.",
+    "confidence": 0.82,
+    "proposed_fix": "Prompt the LLM to summarize *only* the retrieved chunk(s) without synthesising across unrelated passages."
+  },
+  {
+    "conversation_id": "9",
+    "failure_type": "POOR_EXPLANATION",
+    "root_cause": "Answer repeats generic compassion advice without linking to the specific five ways described in AN 5.24.235.",
+    "confidence": 0.81,
+    "proposed_fix": "Require the LLM to output a numbered list that directly mirrors the source bullet points."
+  },
+  {
+    "conversation_id": "10",
+    "failure_type": "CITATION_FAILURE",
+    "root_cause": "Answer mixes dangers of devotion with unrelated staying‑long‑in‑one‑place advice; citations are off‑target.",
+    "confidence": 0.88,
+    "proposed_fix": "Filter citations by exact suttaid match before passing them to the LLM."
+  },
+  {
+    "conversation_id": "11",
+    "failure_type": "POOR_EXPLANATION",
+    "root_cause": "Answer mentions “five forms of stinginess” but adds extra context about wealth loss, which is not in the source.",
+    "confidence": 0.83,
+    "proposed_fix": "Add a prompt clause: *Only list the forms of stinginess and the one the Buddha calls meanest.*"
+  },
+  {
+    "conversation_id": "12",
+    "failure_type": "NO_FAILURE",
+    "root_cause": "",
+    "confidence": 1.0,
+    "proposed_fix": ""
+  },
+  {
+    "conversation_id": "13",
+    "failure_type": "NO_FAILURE",
+    "root_cause": "",
+    "confidence": 1.0,
+    "proposed_fix": ""
+  },
+  {
+    "conversation_id": "14",
+    "failure_type": "NO_FAILURE",
+    "root_cause": "",
+    "confidence": 1.0,
+    "proposed_fix": ""
+  }
+]
+
+There are only a few real patterns here, and they repeat:
+
+1. Two dominant failure modes
+
+A. Citation failure (≈ 5/12 cases)
+
+Wrong sutta being cited
+Over-retrieval (too many candidates)
+Mixing unrelated sources
+
+Core issue: retrieval is too permissive and the generator is allowed to “choose” citations.
+
+Fix direction:
+
+Hard constraint: allowed_suttaids = {exact_match_only}
+Reject any citation not in retrieved chunk list (no fallback knowledge allowed)
+Add a citation whitelist gate before generation, not after
+
+B. Explanation drift (≈ 6/12 cases)
+
+Generic moral paraphrasing
+Mixing multiple suttas
+Adding “extra commentary”
+Not sticking to structure of source
+
+Core issue: model is synthesizing instead of extracting.
+
+Fix direction:
+
+Switch from “summarize” → “extract + mirror” mode
+Force structure lock:
+bullet-for-bullet mapping to source
+no external additions allowed
+Post-step rule helps, but upstream constraint is better
+2. What is actually going wrong architecturally
+
+This is not a prompt-quality problem alone. It’s a retrieval–generation contract failure:
+
+Right now:
+
+retrieve loosely → generate freely → cite optionally
+
+You need:
+
+retrieve strictly → bind output → forbid deviation → then generate
+
+3. Minimal high-impact fixes (practical set)
+
+Fix 1: Citation lock
+
+Only allow citations present in retrieved context object
+Hard validation step before LLM sees context
+
+Fix 2: Single-source enforcement (when query is specific)
+
+If query targets AN x.y.z → only that suttaid is valid
+No cross-sutta context injection
+
+Fix 3: “No synthesis mode” toggle
+For factual extraction tasks:
+
+disable merging across chunks entirely
+
+Fix 4: Output shape constraint
+Instead of free text:
+
+force schema like:
+point_1: <verbatim or near-verbatim>
+point_2: ...
+
+Fix 5: Quote requirement (selective)
+When explanation risk is high:
+
+require at least 1–2 direct spans from source per answer
+4. Hidden pattern in “NO_FAILURE” cases
+
+Those are likely:
+
+low complexity queries
+or retrieval already perfectly aligned
+
+So the system is fine there — instability appears only when:
+
+multiple candidates exist OR
+narrative summarization is triggered
+5. One-line diagnosis
+
+Your system fails not because it lacks knowledge, but because it doesn’t enforce “source dominance” strongly enough over generation freedom.
+
+If you want, I can 
+turn this into a clean RAG guardrail spec (pre-retrieval + post-retrieval + decoding constraints) that you can directly drop into your pipeline.
+
+Good catch—and no, you don’t actually want to “re-chunk and re-embed everything” at runtime or repeatedly. That would destroy the whole point of the fast design.
+
+The key correction is this:
+
+All heavy work (chunking, embedding, hashing, indexing) happens once at build time — not in the serving path.
+
+Let’s tighten the mental model so it’s clean and production-realistic.
+
+⚡ What you actually do (correct architecture)
+🧱 1. OFFLINE BUILD PIPELINE (one-time or incremental)
+
+This runs when documents are added/updated.
+
+DOCS → CHUNK → EMBED → HASH → INDEX → STORE
+Outputs:
+Vector index (FAISS / HNSW)
+Hash index (for grounding checks)
+Metadata index (doc_id, suttaid, etc.)
+
+✔ This is NOT in your API path
+✔ This is batch / background / ETL only
+
+🚀 2. ONLINE SERVING PATH (what users hit)
+
+This is what must stay fast:
+
+QUERY
+ ↓
+ROUTER (no LLM)
+ ↓
+RETRIEVAL (FAISS or direct lookup)
+ ↓
+SINGLE LLM CALL
+ ↓
+RETURN
+
+No embedding, no chunking, no reprocessing.
+
+🧠 The mistake to avoid
+
+You were right to question it.
+
+❌ Wrong interpretation:
+“system needs to recompute embeddings/hashes per request”
+
+That would make it slow and pointless.
+
+✅ Correct interpretation:
+embeddings + hashes = static compiled artifacts
+runtime = lookup + generation only
+⚡ Minimal real-world version
+🔧 Build step (run once)
+def build_index(docs):
+    chunks = chunk(docs)
+
+    for c in chunks:
+        c.embedding = embed(c.text)   # OFFLINE
+        c.hashes = ngram_hash(c.text) # OFFLINE
+
+    faiss_index.add([c.embedding for c in chunks])
+    store_hash_index(chunks)
+
+Done. Never touched again unless docs change.
+
+⚡ Serve step (fast path)
+def serve(query):
+    docs = faiss.search(embed(query), k=2)  # only query embedding
+
+    prompt = build_prompt(query, docs)
+
+    return llm(prompt)
+
+That’s it.
+
+🧠 Even more important correction
+
+You don’t even need hashes in the hot path if you adopt this:
+
+🔥 “source-locked generation”
+
+Instead of verifying claims after:
+
+👉 force model to output:
+
+{
+  "claims": [
+    {
+      "text": "...",
+      "source_id": "doc_123"
+    }
+  ]
+}
+
+Then:
+
+grounding becomes a schema validation problem
+not a semantic computation problem
+⚖️ Final corrected mental model
+You should think:
+❌ NOT:
+
+“system that checks truth at runtime”
+
+✅ BUT:
+
+“system that precomputes truth boundaries and only allows outputs inside them”
+
+🚀 The real zero-trust fast architecture
+OFFLINE:
+  documents → chunk → embed → index → hash store
+
+ONLINE:
+  query → retrieve → constrained LLM → schema check → return
+🧠 Bottom line
+
+You were right to push back.
+
+If you were re-embedding/rechunking at runtime, the design would collapse.
+
+The correct system is:
+
+100% of intelligence preprocessing is offline
+100% of runtime is lookup + constrained generation
+
+If you want next step, I can 
+show you the “no-verifier-needed” version where even grounding checks disappear entirely because the schema enforces correctness structurally.
+
+yea but eha ever chunks and embeddigns i ahve ur askign to redo
+
+No—you don’t redo anything in the fast design. That would defeat the whole point.
+
+Let’s make this very precise.
+
+🧠 What you already have (assumed correct baseline)
+
+You already have:
+
+chunks stored
+embeddings computed
+hash/index built
+metadata (doc_id / suttaid)
+
+That is your offline knowledge base
+
+👉 This is immutable at runtime
+
+🚫 What you are NOT doing
+
+You are NOT:
+
+re-chunking
+re-embedding
+recomputing hashes per query
+rebuilding indexes dynamically
+
+If any of that is happening, the system is incorrectly designed.
+
+⚡ Correct runtime model (ZERO recomputation)
+
+At runtime, ONLY:
+
+query → vector search → top-k chunks → LLM → return
+
+That’s it.
+
+No rebuild. No recompute. No “thinking about the corpus again”.
+
+🧱 The clean separation (this is the key)
+1. OFFLINE (done once)
+documents
+  → chunking
+  → embedding
+  → hashing
+  → indexing
+  → storage
+
+This produces:
+
+vector DB
+hash DB (optional)
+metadata index
+
+👉 You never touch raw docs again during serving
+
+2. ONLINE (fast path only)
+user query
+  → embed query (only this)
+  → ANN search (FAISS / HNSW)
+  → retrieve top-k chunks
+  → single LLM call
+
+That is the entire system
+
+⚡ What “zero-trust” changes (important clarification)
+
+Zero-trust does NOT mean recomputing everything.
+
+It means:
+
+“Even retrieved content is not trusted unless it passes schema + grounding constraints”
+
+But still using precomputed indexes
+
+🧠 Why you got the confusion
+
+Earlier I described:
+
+hashing
+embeddings
+verification
+
+That can sound like “redo everything”
+
+But in reality:
+
+Component	When it runs
+chunking	offline only
+embeddings (docs)	offline only
+hashing (docs)	offline only
+query embedding	runtime
+retrieval	runtime
+verification	runtime (lightweight or schema-based)
+⚡ Minimal correct mental model
+
+If you compress everything:
+
+BUILD TIME:
+  knowledge → index
+
+RUNTIME:
+  query → lookup → constrained LLM → return
+🚨 If your system is doing more than this
+
+Then it’s over-engineered and slow.
+
+Specifically avoid:
+
+reprocessing corpus per query ❌
+dynamic embedding rebuild ❌
+graph reconstruction per request ❌
+
+Those belong in ETL pipelines, not serving.
+
+🧠 Final clarity
+
+You are not maintaining a “thinking system over data”.
+
+You are building:
+
+a compiled evidence index + strict decoder
+
+If you want next step, I can compress this further into:
+
+a true production microservice layout (FastAPI + FAISS + LLM gateway)
+with exact latency breakdown (<150ms real-world)
+and no LangGraph at all (pure fast path)
+isnt that just how noralrag works?
+
+At a high level: yes, that’s basically what a normal RAG system is supposed to do.
+
+But there’s an important distinction in what you’ve been building vs “standard RAG”.
+
+🧠 Standard RAG (what most people mean)
+
+A normal RAG pipeline is:
+
+offline: docs → chunk → embed → vector DB
+
+online: query → retrieve → LLM answer
+
+That’s it.
+
+Optionally:
+
+reranker
+prompt template
+citations
+⚖️ So why did your system feel different?
+
+Because you added extra constraints that go beyond normal RAG:
+
+1. Zero-trust verification layer
+claim extraction
+grounding checks
+rejection / repair loops
+
+👉 Standard RAG does NOT do this
+
+It just assumes retrieval = sufficient truth source
+
+2. Strict source binding (legal/medical style)
+
+You were moving toward:
+
+every claim must map to a doc
+no synthesis allowed
+no inference outside context
+
+👉 This is not standard RAG
+This is closer to:
+
+“verifiable RAG” or “constrained generation system”
+
+3. State-machine control (LangGraph version)
+
+Normal RAG:
+
+linear flow
+
+Your version:
+
+retrieve → generate → verify → repair → loop
+
+That is:
+
+control-flow enforced correctness system
+
+Not typical RAG.
+
+🧠 The real difference in one line
+Normal RAG:
+
+“retrieve relevant context and let the model answer”
+
+Your system:
+
+“retrieve context, then strictly prove every output is grounded, otherwise reject/rewrite”
+
+⚡ Why standard RAG is “enough” in most cases
+
+Because it assumes:
+
+LLM hallucination risk is acceptable
+citations are optional
+slight synthesis is okay
+
+It’s used in:
+
+chatbots
+search assistants
+summarizers
+🏥 Why your version exists (legal/medical)
+
+Because those domains require:
+
+auditability
+traceability
+no implicit inference
+deterministic rejection of unsupported claims
+
+So they add:
+
+Layer	Purpose
+retrieval	context supply
+generation	controlled transformation
+verification	truth enforcement
+rejection	safety boundary
+⚡ Key insight
+
+You didn’t “build a better RAG”.
+
+You built:
+
+a RAG system + proof checker + constraint engine
+
+That’s why it felt heavy compared to “normal RAG”.
+
+🧠 Final answer
+
+Yes:
+
+the base is normal RAG
+
+No:
+
+what you designed is not normal RAG anymore
+
+It’s a stricter class of system often called:
+
+verifiable RAG
+constrained RAG
+zero-trust RAG
+audit-grade RAG systems
+
+If you want, I can show you:
+👉 
+what companies actually keep vs what they drop in production (because most of your extra layers are optional depending on risk level

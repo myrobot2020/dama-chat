@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780257273665",
+  "name": "an1_app.rag.run_rag",
+  "query": "What did the Buddha tell the ascetic Vappa about the waning of ignorance and the flow of asavas?",
+  "start_time": 1780257273.6659265,
+  "status": "success",
+  "end_time": 1780257354.246575,
+  "duration_ms": 80580.64866065979,
+  "chunks_count": 1,
+  "answer_length": 422,
+  "answer_preview": "The Buddha told the ascetic Vappa about the waning of ignorance and the flow of asavas in . He explained that if a person abstains from bodily, speech, and mental activities that cause vexation and di"
+}

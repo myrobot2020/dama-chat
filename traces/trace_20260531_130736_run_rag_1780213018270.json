@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780213018270",
+  "name": "an1_app.rag.run_rag",
+  "query": "What was Sariputta's reflection on who a monk should respect and rely upon in AN 7.7.66?",
+  "start_time": 1780213018.2704597,
+  "status": "success",
+  "end_time": 1780213056.0971775,
+  "duration_ms": 37826.71785354614,
+  "chunks_count": 2,
+  "answer_length": 253,
+  "answer_preview": "Sariputta's reflection in AN 7.7.66 states that a monk should respect, revere, and rely on the teacher, dhamma, sangha, training, concentration, earnestness, and goodwill if he wants to abandon unwhol"
+}

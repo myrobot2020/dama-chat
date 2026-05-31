@@ -169,6 +169,10 @@
       .reading h2 { margin: 0; font-size: 12px; color: var(--muted); letter-spacing: .6px; }
       .reading .suttaHdrRow { margin-top: 0; margin-bottom: 6px; }
       .reading .txt { margin-top: 8px; white-space: pre-wrap; word-break: break-word; color: #dbe6ff; font-size: 13px; line-height: 1.42; }
+      .reading .txt .refMark {
+        position: relative;
+        z-index: 1;
+      }
       .reading #suttaText.txt.prose {
         margin-top: 8px;
         white-space: normal;
@@ -197,6 +201,31 @@
         100% { background: rgba(255, 204, 51, 0.20); box-shadow: 0 0 0 1px rgba(255, 204, 51, 0.15) inset; }
       }
       .reading .split { height: 1px; background: var(--border2); margin: 12px 0; }
+      .reading #panelSutta,
+      .reading #panelLinks {
+        position: relative;
+        z-index: 0;
+      }
+      .reading .refModeRow {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        margin: -8px -10px 10px;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--border2);
+        background: linear-gradient(180deg, rgba(15,22,38,.98), rgba(15,22,38,.88));
+        backdrop-filter: blur(8px);
+      }
+      .reading #panelLinks {
+        z-index: 2;
+      }
+      .reading #panelLinks h2,
+      .reading #chainSummary,
+      .reading #chainVisual,
+      .reading #refLinksList {
+        position: relative;
+        z-index: 2;
+      }
       .reading .pastConv {
         margin-top: 8px;
         max-height: 260px;
@@ -485,6 +514,10 @@
       </div>
       <div class="rightmeta">
         <span id="profileGreet" class="small" style="color:#dbe6ff;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+        <select id="uiLang" class="tightBtn" title="UI language" style="min-width:84px;">
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+        </select>
         <button type="button" id="profileBtn" class="tightBtn">Profile</button>
         <span id="rebuildBooks" class="muted small" style="display:inline-flex;align-items:center;gap:8px;">
           <span class="muted small">Rebuild:</span>
@@ -523,7 +556,10 @@
       <div class="pane chatCol">
         <div class="hdr">
           <div class="hdrLabel">Chat</div>
-          <div class="muted small" style="text-align:right;max-width:min(220px,42vw);line-height:1.35;" title="Enter to send · Shift+Enter for newline">Enter=send · Shift+Enter=newline</div>
+          <div class="muted small" style="display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;max-width:min(320px,52vw);line-height:1.35;">
+            <button type="button" id="shareConvBtn" class="tightBtn" title="Copy a link to this conversation">Share</button>
+            <span id="enterHint" title="Enter to send · Shift+Enter for newline">Enter=send · Shift+Enter=newline</span>
+          </div>
         </div>
         <div class="body">
           <div class="chatArea">
@@ -642,6 +678,7 @@
 
       const idxStatusEl = document.getElementById('idxStatus');
       const rebuildBtn = document.getElementById('rebuild');
+      const uiLangEl = document.getElementById('uiLang');
       const askBtn = document.getElementById('ask');
       const qEl = document.getElementById('q');
       const chatStatusEl = document.getElementById('chatStatus');
@@ -649,6 +686,8 @@
       const chatLogEl = document.getElementById('chatLog');
       const stopAskBtn = document.getElementById('stopAsk');
       const regenBtn = document.getElementById('regenBtn');
+      const shareConvBtn = document.getElementById('shareConvBtn');
+      const enterHintEl = document.getElementById('enterHint');
 
       const readingEmptyEl = document.getElementById('readingEmpty');
       const readingBodyEl = document.getElementById('readingBody');
@@ -671,6 +710,91 @@
       const mainLayout = document.getElementById('mainLayout');
       const readGrip = document.getElementById('readGrip');
       const readingCol = document.getElementById('readingCol');
+
+      const UI_TEXT = {
+        en: {
+          brand: 'Dama — local (AN1+AN2+AN3)',
+          chat: 'Chat',
+          profile: 'Profile',
+          share: 'Share',
+          shareCopied: 'Conversation link copied.',
+          shareNoConversation: 'Create or open a chat first.',
+          placeholder: 'Ask across AN1 and AN2…',
+          enterHint: 'Enter=send · Shift+Enter=newline',
+          newChat: 'New chat',
+          pastChats: 'Past chats',
+          noSaved: 'No saved chats yet.',
+          noThread: 'Pick a thread',
+          activePrefix: 'Active: ',
+          newThread: 'New thread — saves after a reply',
+          loadingStream: 'Streaming…',
+          japanese: 'Translate to Japanese',
+        },
+        ja: {
+          brand: 'Dama — ローカル (AN1+AN2+AN3)',
+          chat: 'チャット',
+          profile: 'プロフィール',
+          share: '共有',
+          shareCopied: '会話リンクをコピーしました。',
+          shareNoConversation: '先にチャットを作成するか開いてください。',
+          placeholder: 'AN1 と AN2 を横断して質問…',
+          enterHint: 'Enterで送信 · Shift+Enterで改行',
+          newChat: '新しいチャット',
+          pastChats: '過去のチャット',
+          noSaved: '保存済みのチャットはまだありません。',
+          noThread: 'スレッドを選択',
+          activePrefix: '選択中: ',
+          newThread: '新しいスレッド - 返信後に保存されます',
+          loadingStream: 'ストリーミング中…',
+          japanese: '日本語で回答',
+        },
+      };
+
+      function getUiLang() {
+        try {
+          const v = (localStorage.getItem('dama_ui_lang') || '').trim().toLowerCase();
+          if (v === 'ja') return 'ja';
+        } catch (e) {}
+        return 'en';
+      }
+
+      function setUiLang(lang) {
+        const next = lang === 'ja' ? 'ja' : 'en';
+        try { localStorage.setItem('dama_ui_lang', next); } catch (e) {}
+        if (uiLangEl) uiLangEl.value = next;
+        applyUiText(next);
+      }
+
+      function applyUiText(lang) {
+        const t = UI_TEXT[lang] || UI_TEXT.en;
+        const brandEl = document.getElementById('brandName');
+        const chatHdr = document.querySelector('.chatCol .hdr .hdrLabel');
+        const profileBtnEl = document.getElementById('profileBtn');
+        const newConvBtnEl = document.getElementById('newConvBtn');
+        const shareConvBtnEl = document.getElementById('shareConvBtn');
+        const convTitleEl = document.querySelector('.convTitle');
+        const convHintEl = document.getElementById('convPanelHint');
+        const refEmpty = document.getElementById('readingEmpty');
+        if (brandEl) brandEl.textContent = t.brand;
+        if (chatHdr) chatHdr.textContent = t.chat;
+        if (profileBtnEl) profileBtnEl.textContent = t.profile;
+        if (newConvBtnEl) newConvBtnEl.textContent = t.newChat;
+        if (shareConvBtnEl) shareConvBtnEl.textContent = t.share;
+        if (convTitleEl) convTitleEl.textContent = t.pastChats;
+        if (convHintEl && !activeConversationId) convHintEl.textContent = t.noThread;
+        if (qEl) qEl.placeholder = t.placeholder;
+        if (enterHintEl) enterHintEl.textContent = t.enterHint;
+        if (stopAskBtn) stopAskBtn.title = t.loadingStream;
+        if (refEmpty && !refEmpty.dataset.lockedText) {
+          refEmpty.textContent = refEmpty.textContent;
+        }
+      }
+
+      function renderChatMarkdown(text) {
+        return renderMarkdown(text || '');
+      }
+
+      setUiLang(getUiLang());
 
       let _activeCommentaryId = '';
       let _audMap = null;
@@ -884,9 +1008,61 @@
         return ranges;
       }
 
-      /**
-       * Future: wrap [start,end) in suttaRaw (global `suttaRaw`) with <mark> inside the correct <p>; offsets are relative to that raw string, not HTML.
-       */
+      function getQueryKeywords(query) {
+        if (!query) return [];
+        const words = query.toLowerCase()
+          .replace(/[^a-z0-9\s]/g, ' ')
+          .split(/\s+/)
+          .filter(w => w.length >= 3);
+        const stopwords = new Set([
+          "the", "and", "but", "for", "with", "this", "that", "these", "those",
+          "what", "where", "when", "which", "who", "whom", "whose", "why", "how",
+          "are", "was", "were", "been", "being", "have", "has", "had", "having",
+          "does", "did", "doing", "would", "could", "should", "shall", "will",
+          "can", "may", "might", "must", "about", "above", "below", "after",
+          "before", "some", "any", "all", "each", "few", "more", "most", "other",
+          "such", "than", "too", "very", "commentary", "teacher",
+          "buddha", "dhamma", "sangha", "discourse", "discourses"
+        ]);
+        return words.filter(w => !stopwords.has(w));
+      }
+
+      function highlightKeywords(element, keywords) {
+        if (!element || !keywords || !keywords.length) return;
+        const escaped = keywords.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+        const regex = new RegExp('\\b(' + escaped.join('|') + ')\\b', 'gi');
+        const textNodes = [];
+        const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) {
+          textNodes.push(walk.currentNode);
+        }
+        for (const node of textNodes) {
+          const text = node.nodeValue || '';
+          if (regex.test(text)) {
+            const frag = document.createDocumentFragment();
+            let lastIdx = 0;
+            regex.lastIndex = 0;
+            let match;
+            while ((match = regex.exec(text)) !== null) {
+              const start = match.index;
+              const matchedText = match[0];
+              if (start > lastIdx) {
+                frag.appendChild(document.createTextNode(text.slice(lastIdx, start)));
+              }
+              const mark = document.createElement('mark');
+              mark.className = 'refMark';
+              mark.textContent = matchedText;
+              frag.appendChild(mark);
+              lastIdx = regex.lastIndex;
+            }
+            if (lastIdx < text.length) {
+              frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+            }
+            node.parentNode.replaceChild(frag, node);
+          }
+        }
+      }
+
       function _escapeHtml(s) { return (s ?? '').toString().replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
       function _clearSuttaHighlights() {
         try {
@@ -1248,7 +1424,7 @@
         if (_gongPrimed) return;
         try {
           if (!_gongAudio) {
-            _gongAudio = new Audio('/assets/gong.mp3');
+            _gongAudio = new Audio('/assets/gong.mp3?v=79191');
             _gongAudio.preload = 'auto';
             _gongAudio.volume = 0.52;
           }
@@ -1284,7 +1460,7 @@
       function playPing() {
         try {
           if (!_gongAudio) {
-            _gongAudio = new Audio('/assets/gong.mp3');
+            _gongAudio = new Audio('/assets/gong.mp3?v=79191');
             _gongAudio.preload = 'auto';
             _gongAudio.volume = 0.52;
           }
@@ -1578,11 +1754,48 @@
         }
       }
 
+      function getCurrentConversationShareUrl() {
+        const cid = (activeConversationId || '').trim();
+        if (!cid) return '';
+        const url = new URL(window.location.href);
+        url.searchParams.set('conversation', cid);
+        return url.toString();
+      }
+
+      async function shareCurrentConversation() {
+        const url = getCurrentConversationShareUrl();
+        if (!url) {
+          setChatStatus(UI_TEXT[getUiLang()].shareNoConversation);
+          return;
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(url);
+            setChatStatus(UI_TEXT[getUiLang()].shareCopied);
+          } else {
+            window.prompt('Copy conversation link', url);
+          }
+        } catch (e) {
+          window.prompt('Copy conversation link', url);
+        }
+      }
+
+      function hydrateConversationFromUrl() {
+        try {
+          const url = new URL(window.location.href);
+          const cid = (url.searchParams.get('conversation') || '').trim();
+          if (!cid) return;
+          void selectConversation(cid);
+        } catch (e) {}
+      }
+
       async function boot() {
         try {
+          applyUiText(getUiLang());
           await syncAccountMe();
           await refreshIndexStatus();
           await refreshConversationList();
+          hydrateConversationFromUrl();
         } catch (e) {
           setChatStatus('Startup: ' + (e && e.message ? e.message : e));
         }
@@ -1594,7 +1807,10 @@
           const mode = (data.mode || '').toString();
           const brandEl = document.getElementById('brandName');
           if (brandEl) {
-            brandEl.textContent = mode === 'vertex' ? 'Dama — Vertex (AN1+AN2+AN3)' : 'Dama — local (AN1+AN2+AN3)';
+            const lang = getUiLang();
+            brandEl.textContent = mode === 'vertex'
+              ? (lang === 'ja' ? 'Dama — Vertex (AN1+AN2+AN3)' : 'Dama — Vertex (AN1+AN2+AN3)')
+              : UI_TEXT[lang].brand;
           }
           const n1 = Number(data.count) || 0;
           const n2 = Number(data.an2_count) || 0;
@@ -1644,7 +1860,7 @@
           const rows = data.conversations || [];
           convListEl.innerHTML = '';
           if (!rows.length) {
-            convListEl.innerHTML = '<div class="muted small">No saved chats yet.</div>';
+            convListEl.innerHTML = '<div class="muted small">' + esc(UI_TEXT[getUiLang()].noSaved) + '</div>';
             return;
           }
           for (const row of rows) {
@@ -1679,7 +1895,7 @@
 
       async function selectConversation(conversationId) {
         activeConversationId = conversationId;
-        convPanelHint.textContent = 'Active: ' + (conversationId || '').slice(0, 8) + '…';
+        convPanelHint.textContent = UI_TEXT[getUiLang()].activePrefix + (conversationId || '').slice(0, 8) + '…';
         await loadConversationMessages(conversationId, { hydrateChat: true });
         await refreshConversationList();
       }
@@ -1687,7 +1903,7 @@
       function startNewConversation() {
         clearChatUi();
         activeConversationId = null;
-        convPanelHint.textContent = 'New thread — saves after a reply';
+        convPanelHint.textContent = UI_TEXT[getUiLang()].newThread;
         void refreshConversationList();
       }
 
@@ -1706,7 +1922,9 @@
         _activeCommentaryId = cid || '';
         setCommAudioStatus('');
         _syncCommAudioButtons('idle');
-        readingMetaEl.textContent = cid ? ('suttaid: ' + sid + ' · commentary_id: ' + cid) : ('suttaid: ' + sid);
+        const sName = data.sutta_name || (typeof getSuttaName === 'function' ? getSuttaName(sid) : '') || '';
+        const namePart = sName ? (' (' + sName + ')') : '';
+        readingMetaEl.textContent = cid ? ('suttaid: ' + sid + namePart + ' · commentary_id: ' + cid) : ('suttaid: ' + sid + namePart);
         suttaRaw = data.sutta != null ? String(data.sutta) : '';
         renderSuttaReading(suttaTextEl, suttaRaw);
         const commRaw = (data.commentry != null && String(data.commentry).trim()) ? data.commentry : '(no commentary)';
@@ -1736,13 +1954,33 @@
         setRefMode(getRefMode());
 
         // If a click requested a jump/highlight, attempt it now that the reference is rendered.
-        if (_pendingRefJump && _pendingRefJump.ref) {
-          const pj = _pendingRefJump;
-          _pendingRefJump = null;
-          // Ensure we're on the relevant panel.
-          setRefMode(pj.kind === 'commentary' ? 'sutta' : getRefMode());
-          void Promise.resolve().then(() => { _tryJumpAndHighlight(pj.kind, pj.ref); });
-        }
+        void Promise.resolve().then(() => {
+          let jumpSuccess = false;
+          let pjKind = '';
+          if (_pendingRefJump && _pendingRefJump.ref) {
+            const pj = _pendingRefJump;
+            pjKind = pj.kind;
+            _pendingRefJump = null;
+            // Ensure we're on the relevant panel.
+            setRefMode(pj.kind === 'commentary' ? 'sutta' : getRefMode());
+            jumpSuccess = _tryJumpAndHighlight(pj.kind, pj.ref);
+          }
+          
+          const query = qEl ? qEl.value : '';
+          const keywords = getQueryKeywords(query);
+          if (keywords.length > 0) {
+            if (jumpSuccess) {
+              if (pjKind === 'commentary') {
+                highlightKeywords(suttaTextEl, keywords);
+              } else {
+                highlightKeywords(commTextEl, keywords);
+              }
+            } else {
+              highlightKeywords(suttaTextEl, keywords);
+              highlightKeywords(commTextEl, keywords);
+            }
+          }
+        });
       }
 
       async function openReadingFromCitation(kind, ref) {
@@ -1857,19 +2095,87 @@
         const t0 = performance.now();
         try {
           const useLlm = getUseLlm();
+          const lang = getUiLang();
           // #region agent log
           __agentDbg('H6', 'an1_app.py:inline_js:askWithQuestion', 'Sending /api/query', {
-            body: { question: question, book: 'all', use_llm: useLlm, k: 8 },
+            body: { question: question, book: 'all', use_llm: useLlm, k: 8, lang: lang },
           });
           // #endregion agent log
-          const data = await fetchJson('/api/query', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ question, book: 'all', use_llm: useLlm, k: 8 }),
-            signal: askAbort.signal,
-          });
+          let data = null;
+          let streamed = false;
+          const streamEnabled = true;
+          if (streamEnabled) {
+            try {
+              streamed = true;
+              const res = await fetch('/api/query_stream', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question, book: 'all', use_llm: useLlm, k: 8, lang: lang }),
+                signal: askAbort.signal,
+              });
+              if (!res.ok || !res.body) throw new Error('Stream failed: ' + res.status);
+              const reader = res.body.getReader();
+              const decoder = new TextDecoder();
+              let buf = '';
+              let streamedAnswer = '';
+              setChatStatus(UI_TEXT[lang].loadingStream);
+              appendMsg('asst', '', { question, sources: [], latency_ms: 0 });
+              let lastMsgNode = chatLogEl.lastElementChild;
+              while (true) {
+                const { value, done } = await reader.read();
+                if (done) break;
+                buf += decoder.decode(value, { stream: true });
+                const parts = buf.split('\n\n');
+                buf = parts.pop() || '';
+                for (const part of parts) {
+                  const lines = part.split('\n');
+                  let event = 'message';
+                  let payload = '';
+                  for (const line of lines) {
+                    if (line.startsWith('event:')) event = line.slice(6).trim();
+                    if (line.startsWith('data:')) payload += line.slice(5).trim();
+                  }
+                  if (event === 'delta') {
+                    try {
+                      const obj = JSON.parse(payload || '{}');
+                      streamedAnswer += String(obj.text || '');
+                      if (lastMsgNode) {
+                        const bodyEl = lastMsgNode.querySelector('.body');
+                        if (bodyEl) bodyEl.innerHTML = renderChatMarkdown(streamedAnswer);
+                      }
+                    } catch (e) {}
+                  } else if (event === 'done') {
+                    try {
+                      data = JSON.parse(payload || '{}');
+                    } catch (e) {}
+                  } else if (event === 'error') {
+                    const obj = JSON.parse(payload || '{}');
+                    throw new Error(obj.error || 'Stream error');
+                  }
+                }
+              }
+              if (!data) {
+                data = { chunks: [], answer: streamedAnswer, used_llm: useLlm };
+              }
+            } catch (streamErr) {
+              streamed = false;
+              data = await fetchJson('/api/query', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question, book: 'all', use_llm: useLlm, k: 8, lang: lang }),
+                signal: askAbort.signal,
+              });
+            }
+          } else {
+            data = await fetchJson('/api/query', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ question, book: 'all', use_llm: useLlm, k: 8, lang: lang }),
+              signal: askAbort.signal,
+            });
+          }
           const latencyMs = Math.round(performance.now() - t0);
-          setChatStatus('Done · ' + latencyMs + ' ms');
+          setChatStatus((streamed ? 'Streamed' : 'Done') + ' · ' + latencyMs + ' ms');
           const chunks = data.chunks || [];
           _lastQueryChunks = Array.isArray(chunks) ? chunks : [];
           const sidKinds = [];
@@ -1923,8 +2229,22 @@
             answerLen: answerText.length,
           });
           // #endregion agent log
-          appendMsg('asst', answerText, { question, sources: sidKinds, latency_ms: latencyMs });
-          playPing();
+          if (streamed) {
+            // Update the existing streamed message with final metadata
+            const lastMsgNode = chatLogEl.lastElementChild;
+            if (lastMsgNode && lastMsgNode.classList.contains('asst')) {
+              const footer = lastMsgNode.querySelector('.msgFooter');
+              if (footer) {
+                const latEl = footer.querySelector('.muted.small');
+                if (latEl) latEl.textContent = latencyMs + ' ms';
+              }
+            }
+          } else {
+            appendMsg('asst', answerText, { question, sources: sidKinds, latency_ms: latencyMs });
+          }
+
+          // Stroke gong after a short delay to ensure rendering is visible
+          setTimeout(() => { playPing(); }, 150);
           const worthSaving = answerText.trim().length > 0 && answerText.trim() !== '(no answer)';
           if (worthSaving) {
             try {
@@ -2013,6 +2333,12 @@
             ask();
           }
         });
+      }
+      if (uiLangEl) {
+        uiLangEl.addEventListener('change', () => setUiLang(uiLangEl.value));
+      }
+      if (shareConvBtn) {
+        shareConvBtn.addEventListener('click', () => void shareCurrentConversation());
       }
 
       document.addEventListener('visibilitychange', () => {

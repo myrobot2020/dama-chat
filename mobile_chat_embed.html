@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-store, max-age=0" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <title>Dama Mobile</title>
+  <style>
+    :root{
+      --radius: 1rem;
+      --background: oklch(0.92 0.03 82);
+      --foreground: oklch(0.17 0.02 70);
+      --card: oklch(0.94 0.025 82);
+      --border: oklch(0.72 0.03 78 / 0.52);
+      --muted: oklch(0.45 0.018 70);
+      --primary: oklch(0.48 0.08 84);
+      --primary-fg: oklch(0.97 0.02 82);
+      --paper: oklch(0.973 0.012 85);
+      --paper2: oklch(0.95 0.013 82);
+      --gold: oklch(0.62 0.13 70);
+      --shadow: rgba(0,0,0,.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{
+      background:linear-gradient(180deg, oklch(0.95 0.025 82), oklch(0.9 0.035 82));
+      color:var(--foreground);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing:antialiased;
+      overflow:hidden;
+    }
+    .shell{height:100%;display:flex;flex-direction:column}
+    .top{
+      display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;
+      align-items:start;padding:12px 14px 10px;border-bottom:1px solid var(--border);
+      background:rgba(255,255,255,.42);backdrop-filter:blur(12px);
+    }
+    .brand{font-size:16px;font-weight:650;letter-spacing:.2px}
+    .sub{font-size:12px;color:var(--muted);margin-top:4px}
+    .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    .mini{
+      border:1px solid var(--border);background:rgba(255,255,255,.52);color:var(--foreground);
+      border-radius:999px;padding:8px 11px;font-size:12px;font-weight:650;cursor:pointer;
+    }
+    .mini.gold{background:linear-gradient(180deg,rgba(255,204,51,.33),rgba(255,204,51,.16));border-color:rgba(255,204,51,.35)}
+    .mini.icon{width:38px;height:38px;display:grid;place-items:center;padding:0}
+    .frame{position:relative;flex:1;display:flex;min-height:0}
+    .center{
+      flex:1;min-width:0;display:flex;justify-content:center;padding:10px 10px 12px;
+    }
+    .chat{
+      width:min(100%, 780px);display:flex;flex-direction:column;min-height:0;
+      background:rgba(255,255,255,.36);backdrop-filter:blur(12px);
+      border:1px solid var(--border);border-radius:24px;overflow:hidden;box-shadow:0 14px 30px var(--shadow);
+    }
+    .pane-head{
+      padding:10px 12px;border-bottom:1px solid rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;
+      color:var(--muted);font-size:12px;
+    }
+    .pane-body{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+    .log{flex:1;overflow:auto;padding:14px 12px 10px}
+    .composer{
+      display:flex;gap:8px;align-items:flex-end;padding:12px;border-top:1px solid rgba(0,0,0,.06);
+      background:rgba(255,255,255,.22);
+    }
+    textarea{
+      width:100%;min-height:60px;max-height:120px;resize:none;
+      background:rgba(255,255,255,.66);color:var(--foreground);
+      border:1px solid var(--border);border-radius:20px;padding:14px 14px;font:inherit;outline:none;
+    }
+    .send{
+      border:1px solid rgba(124,92,255,.4);background:linear-gradient(180deg,rgba(124,92,255,.95),rgba(124,92,255,.65));
+      color:#fff;border-radius:16px;padding:12px 16px;font-weight:700;cursor:pointer;min-width:72px;
+    }
+    .send:disabled{opacity:.35;cursor:not-allowed}
+    .msg{
+      max-width:92%;border-radius:18px;border:1px solid rgba(0,0,0,.08);padding:12px 14px;margin-bottom:10px;white-space:pre-wrap;
+      background:rgba(255,255,255,.60);box-shadow:0 3px 10px rgba(0,0,0,.02);
+    }
+    .msg.user{margin-left:auto;background:rgba(124,92,255,.10);border-color:rgba(124,92,255,.22)}
+    .msg.asst{margin-right:auto}
+    .msgMeta{margin-top:4px;font-size:11px;color:var(--muted)}
+    .label{font-family:IBM Plex Mono, ui-monospace, monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+    .text-reading{font-family:Georgia, "Times New Roman", serif}
+    .cite{
+      border:none;background:none;padding:0;font:inherit;color:var(--primary);text-decoration:underline;cursor:pointer;
+    }
+    .quoteCard{
+      border-top:1px solid rgba(0,0,0,.08);
+      border-bottom:1px solid rgba(0,0,0,.08);
+      background:rgba(255,255,255,.60);
+      padding:20px 18px;border-radius:22px;
+    }
+    .quoteText{font-size:1.22rem;line-height:1.58;color:var(--foreground)}
+    .quoteText mark{
+      background:rgba(255,204,51,.38);padding:0 2px;border-radius:4px;animation:highlight-flash 1.4s ease-out forwards;
+    }
+    @keyframes highlight-flash{0%{background:rgba(255,204,51,.88)}100%{background:rgba(255,204,51,.38)}}
+    .drawer{
+      position:fixed;top:0;bottom:0;width:min(80vw, 280px);z-index:30;background:rgba(255,255,255,.42);
+      backdrop-filter:blur(14px);border-right:1px solid var(--border);box-shadow:0 20px 60px rgba(0,0,0,.14);
+      transform:translateX(-105%);transition:transform .22s ease;display:flex;flex-direction:column;
+    }
+    .drawer.right{
+      right:0;left:auto;border-right:none;border-left:1px solid var(--border);
+      transform:translateX(105%);
+    }
+    .drawer.open{transform:translateX(0)}
+    .drawer-head{
+      padding:12px 12px;border-bottom:1px solid rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;
+    }
+    .drawer-body{padding:12px;overflow:auto;min-height:0}
+    .conv{
+      border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.55);border-radius:16px;padding:10px 12px;margin-bottom:8px;cursor:pointer;
+    }
+    .conv.active{border-color:rgba(124,92,255,.38);background:rgba(124,92,255,.08)}
+    .convTitle{font-weight:650}
+    .convTime{font-size:11px;color:var(--muted);margin-top:3px}
+    .overlay{
+      display:none;position:fixed;inset:0;background:rgba(255,255,255,.20);backdrop-filter:blur(2px);z-index:20;
+    }
+    .overlay.open{display:block}
+    .stack{display:flex;flex-direction:column;gap:10px}
+    .small{font-size:12px;color:var(--muted);line-height:1.45}
+    .empty{
+      padding:32px 12px;color:var(--muted);text-align:center;font-size:14px
+    }
+    .loading{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.38);font-size:12px}
+    .ref-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .trace-link{color:var(--foreground);text-decoration:none}
+    .linksBox{margin-top:12px;border-top:1px solid rgba(0,0,0,.08);padding-top:12px}
+    .linksTitle{font-family:IBM Plex Mono, ui-monospace, monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+    .linksList{display:flex;flex-direction:column;gap:8px}
+    .linkRow{display:flex;flex-direction:column;gap:4px;padding:10px 11px;border:1px solid rgba(0,0,0,.08);border-radius:14px;background:rgba(255,255,255,.52)}
+    .linkRow a{color:var(--primary);text-decoration:none;font-weight:600}
+    .chainFlow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .chainNode{padding:8px 10px;border-radius:12px;background:rgba(124,92,255,.08);border:1px solid rgba(124,92,255,.12)}
+    .chainSep{opacity:.45}
+    @media (max-width: 820px){
+      .top{padding:10px 10px 8px}
+      .center{padding:8px}
+      .chat{border-radius:22px}
+      .quoteText{font-size:1.16rem}
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <div class="top">
+    <div>
+      <div class="brand">Dama Mobile</div>
+      <div class="sub" id="status">loading...</div>
+    </div>
+    <div class="toolbar">
+      <button class="mini icon" id="pastBtn" title="Past chats">≡</button>
+      <a class="mini trace-link" id="traceLink" href="/api/traces" title="Traces">Traces</a>
+      <button class="mini gold" id="newChatBtn">New chat</button>
+    </div>
+  </div>
+  <div class="frame">
+    <div class="center">
+      <main class="chat">
+        <div class="pane-head"><span>Chat</span><span>Enter=send · Shift+Enter=newline</span></div>
+        <div class="pane-body">
+          <div id="log" class="log"></div>
+          <div class="composer">
+            <textarea id="input" placeholder="Ask across AN1 and AN2..."></textarea>
+            <button class="send" id="sendBtn">Send</button>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <aside class="drawer" id="leftPane" aria-hidden="true">
+      <div class="drawer-head">
+        <span class="label">Past chats</span>
+        <button class="mini icon" id="closeLeft">×</button>
+      </div>
+      <div class="drawer-body">
+        <div id="convList"></div>
+      </div>
+    </aside>
+
+    <aside class="drawer right" id="rightPane" aria-hidden="true">
+      <div class="drawer-head">
+        <span class="label">Reference</span>
+        <div class="ref-actions">
+          <span class="pill" id="refId">tap a citation</span>
+          <button class="mini icon" id="closeRight">×</button>
+        </div>
+      </div>
+      <div class="drawer-body" id="refBody">
+        <div class="small">Tap a citation in chat to open the sutta and commentary here. The panel stays small enough to escape quickly.</div>
+      </div>
+    </aside>
+
+    <div class="overlay" id="overlay"></div>
+  </div>
+</div>
+<audio id="gong" preload="auto" src="/assets/gong.mp3?v=79191"></audio>
+<script>
+const $ = (id) => document.getElementById(id);
+const escapeHtml = (s) => String(s || "").replace(/[&<>"]/g, (m) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[m]));
+const logEl = $("log");
+const inputEl = $("input");
+const gongEl = $("gong");
+let conversations = [];
+let activeConvId = null;
+let messages = [];
+let activeCitation = null;
+
+let gongPrimed = false;
+function primeGong() {
+  if (gongPrimed) return;
+  try {
+    gongEl.muted = true;
+    gongEl.play().then(() => {
+      gongEl.pause();
+      gongEl.currentTime = 0;
+      gongEl.muted = false;
+      gongPrimed = true;
+    }).catch(() => {});
+  } catch (e) {}
+}
+document.addEventListener("pointerdown", primeGong, { once: true, capture: true });
+document.addEventListener("keydown", primeGong, { once: true, capture: true });
+
+function openDrawer(which) {
+  const pane = which === "left" ? $("leftPane") : $("rightPane");
+  pane.classList.add("open");
+  pane.setAttribute("aria-hidden", "false");
+  $("overlay").classList.add("open");
+}
+function closeDrawer(which) {
+  const pane = which === "left" ? $("leftPane") : $("rightPane");
+  pane.classList.remove("open");
+  pane.setAttribute("aria-hidden", "true");
+  if (!$("leftPane").classList.contains("open") && !$("rightPane").classList.contains("open")) {
+    $("overlay").classList.remove("open");
+  }
+}
+const SUTTA_NAMES = {
+  "20.1.95": "Vappa Sutta",
+  "4.20.194": "Leopard Sutta",
+  "5.20.1210": "Sleep Sutta",
+  "5.22.211": "An Abuser Sutta",
+  "5.22.213": "Ethics Sutta",
+  "5.23.223": "Overstaying Sutta",
+  "5.23.226": "Visiting Families Sutta",
+  "5.24.234": "Very Helpful Sutta",
+  "5.24.235": "A Sympathetic Mendicant Sutta",
+  "5.25.250": "Faith in Individuals Sutta",
+  "5.26.254": "Five Kinds of Stinginess Sutta",
+  "7.7.65": "Kovilara Tree Sutta",
+  "7.7.66": "Respect Sutta",
+  "7.7.67": "Hen's Eggs Sutta"
+};
+
+function getSuttaName(ref) {
+  const clean = String(ref || "")
+    .replace(/^(cAN|pAN|AN)\s*/i, "")
+    .trim();
+  if (SUTTA_NAMES[clean]) return SUTTA_NAMES[clean];
+  
+  // Support loose match, e.g. mapping "5.250" or "an5.250" to "5.25.250"
+  const parts = clean.split(".");
+  if (parts.length === 2) {
+    const book = parts[0];
+    const number = parts[1];
+    for (const k of Object.keys(SUTTA_NAMES)) {
+      const kp = k.split(".");
+      if (kp[0] === book && kp[kp.length - 1] === number) {
+        return SUTTA_NAMES[k];
+      }
+    }
+  }
+  
+  // Check if clean is a simple number that matches the end of a key
+  if (/^\d+$/.test(clean)) {
+    for (const k of Object.keys(SUTTA_NAMES)) {
+      const kp = k.split(".");
+      if (kp[kp.length - 1] === clean) {
+        return SUTTA_NAMES[k];
+      }
+    }
+  }
+  
+  return null;
+}
+
+function getQueryKeywords(query) {
+  if (!query) return [];
+  const words = query.toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length >= 3);
+  const stopwords = new Set([
+    "the", "and", "but", "for", "with", "this", "that", "these", "those",
+    "what", "where", "when", "which", "who", "whom", "whose", "why", "how",
+    "are", "was", "were", "been", "being", "have", "has", "had", "having",
+    "does", "did", "doing", "would", "could", "should", "shall", "will",
+    "can", "may", "might", "must", "about", "above", "below", "after",
+    "before", "some", "any", "all", "each", "few", "more", "most", "other",
+    "such", "than", "too", "very", "sutta", "suttas", "commentary", "teacher",
+    "monk", "monks", "buddha", "dhamma", "sangha", "discourse", "discourses"
+  ]);
+  return words.filter((w) => !stopwords.has(w));
+}
+
+function highlightKeywords(element, keywords) {
+  if (!element || !keywords || !keywords.length) return;
+  const escaped = keywords.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const regex = new RegExp("\\b(" + escaped.join("|") + ")\\b", "gi");
+  const textNodes = [];
+  const walk = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    textNodes.push(walk.currentNode);
+  }
+  for (const node of textNodes) {
+    const text = node.nodeValue || "";
+    if (regex.test(text)) {
+      const frag = document.createDocumentFragment();
+      let lastIdx = 0;
+      regex.lastIndex = 0;
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        const start = match.index;
+        const matchedText = match[0];
+        if (start > lastIdx) {
+          frag.appendChild(document.createTextNode(text.slice(lastIdx, start)));
+        }
+        const mark = document.createElement("mark");
+        mark.className = "refMark";
+        mark.textContent = matchedText;
+        frag.appendChild(mark);
+        lastIdx = regex.lastIndex;
+      }
+      if (lastIdx < text.length) {
+        frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+      }
+      node.parentNode.replaceChild(frag, node);
+    }
+  }
+}
+
+function normalizeRef(raw) {
+  return String(raw || "").trim().replace(/\s+/g, " ").replace(/^p/i, "c").replace(/^CCAN/i, "cAN");
+}
+function kindFromRef(ref) {
+  return String(ref || "").trim().toLowerCase().startsWith("can") ? "commentary" : "sutta";
+}
+function renderCitations(text) {
+  return escapeHtml(text || "").replace(/\b(cAN|AN|SN|MN|DN|KN)\s*\d+(?:\.\d+)*\b/gi, (m) => {
+    const name = getSuttaName(m);
+    const prefix = m.toUpperCase().startsWith("CAN") ? "cAN " : "AN ";
+    const disp = name ? (prefix + name) : m;
+    return `<button class="cite" data-ref="${escapeHtml(m)}">${escapeHtml(disp)}</button>`;
+  });
+}
+function scrollLogBottom() {
+  requestAnimationFrame(() => { logEl.scrollTop = logEl.scrollHeight; });
+}
+function renderConversations() {
+  const el = $("convList");
+  el.innerHTML = "";
+  conversations.forEach((c) => {
+    const div = document.createElement("div");
+    div.className = "conv" + (activeConvId === c.id ? " active" : "");
+    div.innerHTML = `<div class="convTitle">${escapeHtml(c.title || "Chat")}</div><div class="convTime">${new Date(c.updated_ts).toLocaleString()}</div>`;
+    div.onclick = () => void loadConversation(c.id);
+    el.appendChild(div);
+  });
+  if (!conversations.length) {
+    el.innerHTML = `<div class="empty">No past chats yet.</div>`;
+  }
+}
+function renderMessages() {
+  logEl.innerHTML = "";
+  if (!messages.length) {
+    logEl.innerHTML = `<div class="empty">Hi there. Ask anything about the AN1 or AN2 teachings.</div>`;
+    return;
+  }
+  for (const m of messages) {
+    const d = document.createElement("div");
+    d.className = `msg ${m.role}`;
+    if (m.role === "user") {
+      d.textContent = m.content;
+    } else {
+      d.innerHTML = renderCitations(m.content || "");
+      d.querySelectorAll("button.cite").forEach((btn) => {
+        btn.addEventListener("click", () => void openReference(btn.dataset.ref || "", m.chunks || []));
+      });
+    }
+    if (m.latency_ms != null) {
+      const meta = document.createElement("div");
+      meta.className = "msgMeta";
+      meta.textContent = `${m.latency_ms} ms`;
+      d.appendChild(meta);
+    }
+    logEl.appendChild(d);
+  }
+  scrollLogBottom();
+}
+function highlightAndScroll(root, needle) {
+  if (!root || !needle) return false;
+  
+  // Clean the search string to get alphanumeric words
+  const cleanNeedle = String(needle).toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
+  if (cleanNeedle.length < 5) return false;
+  
+  const words = cleanNeedle.split(" ").slice(0, 5);
+  if (words.length < 2) return false;
+  
+  const searchStr = words.join(" ");
+  
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const text = node.nodeValue || "";
+    const cleanText = text.toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ");
+    
+    const idx = cleanText.indexOf(searchStr);
+    if (idx >= 0) {
+      // Find where the first word starts in original text
+      const firstWord = words[0];
+      const reg = new RegExp("\\b" + firstWord + "\\b", "i");
+      const match = reg.exec(text);
+      if (match) {
+        const startIdx = match.index;
+        const cleanWordsLen = searchStr.length;
+        const frag = document.createDocumentFragment();
+        if (startIdx > 0) frag.appendChild(document.createTextNode(text.slice(0, startIdx)));
+        
+        const mark = document.createElement("mark");
+        const highlightLen = Math.min(text.length - startIdx, cleanWordsLen + 10);
+        mark.textContent = text.slice(startIdx, startIdx + highlightLen);
+        frag.appendChild(mark);
+        
+        if (startIdx + highlightLen < text.length) {
+          frag.appendChild(document.createTextNode(text.slice(startIdx + highlightLen)));
+        }
+        
+        node.parentNode.replaceChild(frag, node);
+        setTimeout(() => mark.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+function extractDocBodyFromChunkText(kind, text) {
+  const t = String(text || "");
+  if ((kind || "").toLowerCase() === "commentary") {
+    const i = t.indexOf("TEACHER COMMENTARY:");
+    return i >= 0 ? t.slice(i + "TEACHER COMMENTARY:".length).trim() : t.trim();
+  }
+  const i = t.indexOf("SUTTA:");
+  return i >= 0 ? t.slice(i + "SUTTA:".length).trim() : t.trim();
+}
+function scSlugFromId(sid) {
+  const raw = String(sid || "").trim().toLowerCase().replace(/\s+/g, "");
+  if (!raw) return "";
+  if (raw === "an2.1.2") return "an2.2";
+  return raw;
+}
+function renderReferenceLinks(item) {
+  const scUrl = String(item?.sc_url || "").trim();
+  const scId = String(item?.sc_id || "").trim();
+  const scSutta = String(item?.sc_sutta || "").trim();
+  const sid = String(item?.suttaid || "").trim();
+  const slug = scSlugFromId(scId || sid);
+  const pageUrl = scUrl || (slug ? `https://suttacentral.net/${slug}/en/sujato` : "");
+  const searchUrl = sid ? `https://suttacentral.net/search?query=${encodeURIComponent(sid)}` : "";
+  const links = [];
+  if (pageUrl) {
+    links.push(`<div class="linkRow"><div class="label">SuttaCentral</div><a href="${escapeHtml(pageUrl)}" target="_blank" rel="noopener noreferrer">Open discourse page</a></div>`);
+  }
+  if (searchUrl) {
+    links.push(`<div class="linkRow"><div class="label">Search</div><a href="${escapeHtml(searchUrl)}" target="_blank" rel="noopener noreferrer">Search this citation</a></div>`);
+  }
+  if (scSutta) {
+    links.push(`<div class="linkRow"><div class="label">SuttaCentral text</div><div class="small">${escapeHtml(scSutta.slice(0, 600))}${scSutta.length > 600 ? "…" : ""}</div></div>`);
+  }
+  return links.join("");
+}
+function renderChain(item) {
+  const chain = item?.chain;
+  if (!chain || typeof chain !== "object") {
+    return `<div class="small">(no chain for this discourse)</div>`;
+  }
+  const items = Array.isArray(chain.items) ? chain.items : [];
+  if (!items.length) {
+    return `<div class="small">(no chain for this discourse)</div>`;
+  }
+  const sep = chain.is_ordered ? "→" : "•";
+  const nodes = items.map((x) => `<div class="chainNode">${escapeHtml(String(x))}</div>`).join(`<div class="chainSep">${sep}</div>`);
+  return `<div class="chainFlow">${nodes}</div>`;
+}
+async function refreshConversations() {
+  const r = await fetch("/api/conversations", { cache: "no-store" });
+  const d = await r.json();
+  conversations = Array.isArray(d.conversations) ? d.conversations : [];
+  renderConversations();
+}
+async function loadConversation(id) {
+  activeConvId = id;
+  const r = await fetch(`/api/conversations/${encodeURIComponent(id)}/messages`, { cache: "no-store" });
+  const d = await r.json();
+  messages = Array.isArray(d.items)
+    ? d.items.flatMap((it) => {
+        const out = [];
+        if (it.q) out.push({ role: "user", content: it.q });
+        if (it.a) out.push({ role: "assistant", content: it.a, latency_ms: it.latency_ms, chunks: it.chunks || [] });
+        return out;
+      })
+    : [];
+  renderConversations();
+  renderMessages();
+}
+function showError(msg) {
+  messages.push({ role: "assistant", content: msg || "Sorry, I hit a snag.", latency_ms: 0, chunks: [] });
+  renderMessages();
+}
+async function send() {
+  const q = inputEl.value.trim();
+  if (!q) return;
+  inputEl.value = "";
+  messages.push({ role: "user", content: q });
+  renderMessages();
+  $("status").textContent = "thinking...";
+  const started = performance.now();
+  try {
+    const res = await fetch("/api/query", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: q, book: "all", k: 8, use_llm: true }),
+      cache: "no-store",
+    });
+    const data = await res.json();
+    const latencyMs = Math.round(performance.now() - started);
+    const answer = String(data.answer || "").trim() || "I’m not seeing a clean answer yet, but I can keep looking.";
+    messages.push({ role: "assistant", content: answer, latency_ms: latencyMs, chunks: data.chunks || [] });
+    renderMessages();
+    try {
+      setTimeout(() => {
+        gongEl.currentTime = 0;
+        gongEl.play().catch((e) => console.log("Gong blocked:", e));
+      }, 150);
+    } catch {}
+    let cid = activeConvId;
+    if (!cid) {
+      const cRes = await fetch("/api/conversations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: q.slice(0, 30) || "New chat" }),
+      });
+      const cData = await cRes.json();
+      cid = cData.id;
+      activeConvId = cid;
+    }
+    await fetch(`/api/conversations/${encodeURIComponent(cid)}/messages`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: q, answer, latency_ms: latencyMs }),
+    });
+    await refreshConversations();
+    $("status").textContent = "Index ready";
+  } catch (err) {
+    console.error(err);
+    showError("Sorry, I hit a retrieval snag. Try again, or ask the same thing a little more simply.");
+    $("status").textContent = "retry?";
+  }
+}
+async function openReference(refRaw, chunks) {
+  const norm = normalizeRef(refRaw);
+  const kind = kindFromRef(norm);
+  const sid = norm.replace(/^c/i, "");
+  try {
+    const itemRes = await fetch(`/api/item/${encodeURIComponent(sid)}`, { cache: "no-store" });
+    if (!itemRes.ok) throw new Error(`item ${itemRes.status}`);
+    const item = await itemRes.json();
+    
+    const sName = item.sutta_name || getSuttaName(item.suttaid || sid) || "";
+    const dispId = sName ? `${item.suttaid || sid} (${sName})` : (item.suttaid || sid);
+    $("refId").textContent = dispId;
+    
+    const match = (chunks || []).find((c) => normalizeRef(c.suttaid || c.commentary_id || "") === norm);
+    const snippet = match ? extractDocBodyFromChunkText(kind, match.text || "") : "";
+    $("refBody").innerHTML = `
+      <div class="stack">
+        <h2 style="margin: 0 0 10px 0; font-size: 1.5rem; font-weight: 700;">${escapeHtml(dispId)}</h2>
+        <div>
+          <div class="label">Teacher Commentary</div>
+          <div id="commText" class="quoteCard quoteText text-reading" style="font-style:italic;font-size:1.12rem">${escapeHtml(item.commentry || "(no commentary)")}</div>
+        </div>
+        <div>
+          <div class="label">Sutta</div>
+          <div id="suttaText" class="quoteCard quoteText text-reading">${escapeHtml(item.sutta || "")}</div>
+        </div>
+        <div class="linksBox">
+          <div class="linksTitle">Chain</div>
+          ${renderChain(item)}
+        </div>
+        <div class="linksBox">
+          <div class="linksTitle">Links</div>
+          <div class="linksList">
+            ${renderReferenceLinks(item)}
+          </div>
+        </div>
+      </div>
+    `;
+    const target = kind === "commentary" ? $("commText") : $("suttaText");
+    const otherTarget = kind === "commentary" ? $("suttaText") : $("commText");
+    
+    let jumpSuccess = false;
+    if (snippet) {
+      jumpSuccess = highlightAndScroll(target, snippet.slice(0, 160));
+      if (!jumpSuccess) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    
+    // Highlight keywords fallback
+    const query = inputEl ? inputEl.value : "";
+    const keywords = getQueryKeywords(query);
+    if (keywords.length > 0) {
+      if (jumpSuccess) {
+        highlightKeywords(otherTarget, keywords);
+      } else {
+        highlightKeywords(target, keywords);
+        highlightKeywords(otherTarget, keywords);
+      }
+    }
+    
+    openDrawer("right");
+  } catch (err) {
+    console.error(err);
+    $("refId").textContent = sid;
+    $("refBody").innerHTML = `<div class="small">Could not load this reference right now.</div>`;
+    openDrawer("right");
+  }
+}
+async function loadStatus() {
+  try {
+    const r = await fetch("/api/index_status", { cache: "no-store" });
+    const d = await r.json();
+    $("status").textContent = `Index: AN1 ${d.count ?? "?"} · AN2 ${d.an2_count ?? "?"} · AN3 ${d.an3_count ?? "?"}`;
+  } catch {
+    $("status").textContent = "Index unavailable";
+  }
+}
+$("sendBtn").onclick = () => void send();
+$("newChatBtn").onclick = () => {
+  activeConvId = null;
+  messages = [];
+  renderMessages();
+  closeDrawer("left");
+  closeDrawer("right");
+};
+$("pastBtn").onclick = () => openDrawer("left");
+$("closeLeft").onclick = () => closeDrawer("left");
+$("closeRight").onclick = () => closeDrawer("right");
+$("overlay").onclick = () => { closeDrawer("left"); closeDrawer("right"); };
+$("input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    void send();
+  }
+});
+refreshConversations().then(renderMessages);
+loadStatus();
+setTimeout(() => { inputEl.focus(); }, 250);
+</script>
+</body>
+</html>

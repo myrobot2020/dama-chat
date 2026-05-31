@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780124256596",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the five forms of stinginess, and which one does the Buddha call the meanest?",
+  "start_time": 1780124256.5968473,
+  "status": "success",
+  "end_time": 1780124441.9611654,
+  "duration_ms": 185364.3181324005,
+  "chunks_count": 6,
+  "answer_length": 583,
+  "answer_preview": "The Buddha teaches about five forms of stinginess in AN 1.2: lodging, family, gains, fame, and dharma. Among these, he calls the stinginess of dharma (AN 1.2) the meanest because it is the most valuab"
+}

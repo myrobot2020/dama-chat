@@ -32,4 +32,4 @@ Write-Host "uvicorn an1_app:app --reload --host $hostBind --port $port"
 if ($Diy) { Write-Host "  DIY auth: DAMA_DIY_AUTH=1  (landing at /, chat at /app after login)" }
 if ($Global) { Write-Host "  Listening on all interfaces — use http://<this-machine>:$port/" }
 
-uvicorn an1_app:app --reload --host $hostBind --port $port
+uvicorn an1_app.main:app --app-dir lang --reload --host $hostBind --port $port

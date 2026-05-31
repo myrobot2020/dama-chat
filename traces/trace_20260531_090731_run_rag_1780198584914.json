@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780198584914",
+  "name": "an1_app.rag.run_rag",
+  "query": "The sutta says a monk shows compassion by making householders \"live in the mirror of Dhamma.\" What does that phrase actually mean?",
+  "start_time": 1780198584.9145434,
+  "status": "success",
+  "end_time": 1780198651.9466226,
+  "duration_ms": 67032.07921981812,
+  "chunks_count": 11,
+  "answer_length": 447,
+  "answer_preview": "The phrase \"make householders live in the mirror of Dhamma\" (AN 5.24.235) means to inspire and guide them to practice the teachings of the Buddha, as a monk who is virtuous, learned, and helpful to hi"
+}

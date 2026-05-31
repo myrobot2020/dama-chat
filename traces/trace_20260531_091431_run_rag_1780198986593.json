@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780198986593",
+  "name": "an1_app.rag.run_rag",
+  "query": "i still dont understand",
+  "start_time": 1780198986.5933144,
+  "status": "success",
+  "end_time": 1780199071.3653307,
+  "duration_ms": 84772.01628684998,
+  "chunks_count": 12,
+  "answer_length": 709,
+  "answer_preview": "- AN 7.7.65 discusses the importance of respecting and relying on the teacher, Dhamma, Sangha, training, concentration, earnestness, and goodwill for abandoning unwholesome states and developing whole"
+}

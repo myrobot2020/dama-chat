@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780214809226",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the modern psychological benefits of mindfulness according to AN 7.7.67?",
+  "start_time": 1780214809.2268736,
+  "status": "success",
+  "end_time": 1780214873.4304512,
+  "duration_ms": 64203.577518463135,
+  "chunks_count": 3,
+  "answer_length": 514,
+  "answer_preview": "The modern psychological benefits of mindfulness according to AN 7.7.67 include the development and cultivation of the 4 states of mindfulness (AN 7.7.67), the 4 right efforts (AN 7.7.67), the 4 basis"
+}

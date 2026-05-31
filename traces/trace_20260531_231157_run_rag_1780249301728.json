@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780249301728",
+  "name": "an1_app.rag.run_rag",
+  "query": "What is the 'men of the leopard's path' and how does it relate to the purification of moral conduct?",
+  "start_time": 1780249301.7285833,
+  "status": "success",
+  "end_time": 1780249317.8281531,
+  "duration_ms": 16099.56979751587,
+  "chunks_count": 1,
+  "answer_length": 333,
+  "answer_preview": "The 'men of the leopard's path' refers to the factor of exertion for the utter purification of moral conduct (AN 4.20.194). This factor includes the desire to do, effort, exertion, endeavor, persisten"
+}

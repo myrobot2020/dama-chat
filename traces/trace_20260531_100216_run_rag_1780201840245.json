@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780201840245",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the dangers of a monk spending too much time in the company of families?",
+  "start_time": 1780201840.2452433,
+  "status": "success",
+  "end_time": 1780201936.3192527,
+  "duration_ms": 96074.00941848755,
+  "chunks_count": 8,
+  "answer_length": 1232,
+  "answer_preview": "Spending too much time in the company of families can be detrimental for a monk, as it may lead to several disadvantages. According to AN 5.23.226, a monk who spends too much time with families often "
+}

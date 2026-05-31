@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780124003919",
+  "name": "an1_app.rag.run_rag",
+  "query": "In what five ways can a monk show true compassion (pity) towards householders?",
+  "start_time": 1780124003.919795,
+  "status": "success",
+  "end_time": 1780124131.168385,
+  "duration_ms": 127248.5899925232,
+  "chunks_count": 6,
+  "answer_length": 590,
+  "answer_preview": "In the Anguttara Nikaya, we find five ways a monk can show true compassion towards householders.\n\n(AN 1) A monk encourages householders to do good and enjoys food they offer without frustrating their "
+}

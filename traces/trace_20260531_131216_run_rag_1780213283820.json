@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780213283820",
+  "name": "an1_app.rag.run_rag",
+  "query": "How does failing in morals lead to a loss of wealth, according to this sutta?",
+  "start_time": 1780213283.8202822,
+  "status": "success",
+  "end_time": 1780213336.0655947,
+  "duration_ms": 52245.312452316284,
+  "chunks_count": 8,
+  "answer_length": 159,
+  "answer_preview": "Failing in morals leads to a loss of wealth through neglect, as stated in (AN 5.22.213). This is the first disadvantage for an unethical person (cAN 5.22.213)."
+}

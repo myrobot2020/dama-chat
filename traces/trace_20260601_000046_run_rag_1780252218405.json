@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780252218405",
+  "name": "an1_app.rag.run_rag",
+  "query": "What is the metaphor of the celestial coral tree Kovilara and the devas?",
+  "start_time": 1780252218.405669,
+  "status": "success",
+  "end_time": 1780252246.8524365,
+  "duration_ms": 28446.767568588257,
+  "chunks_count": 1,
+  "answer_length": 302,
+  "answer_preview": "The metaphor of the celestial coral tree Kovilara and the devas is that of a tree which blossoms once a year in the Tavatimsa heaven, bringing forth flowers for four months. During this time, the deva"
+}

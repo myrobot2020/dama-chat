@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780131444663",
+  "name": "an1_app.rag.run_rag",
+  "query": "How can a resident monk be of great service to their fellow residents?",
+  "start_time": 1780131444.6633546,
+  "status": "success",
+  "end_time": 1780131523.6311283,
+  "duration_ms": 78967.77367591858,
+  "chunks_count": 9,
+  "answer_length": 842,
+  "answer_preview": "A resident monk can be of great service to their fellow residents by following the five things mentioned in AN 5.24.234: being virtuous, much learned in the Dhamma and Vinaya, repairing broken or dila"
+}

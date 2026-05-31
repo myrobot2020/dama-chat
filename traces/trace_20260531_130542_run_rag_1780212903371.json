@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780212903371",
+  "name": "an1_app.rag.run_rag",
+  "query": "What does the commentary cAN 5.22.211 say about lay persons who abuse Aryans?",
+  "start_time": 1780212903.3711333,
+  "status": "success",
+  "end_time": 1780212942.359574,
+  "duration_ms": 38988.44075202942,
+  "chunks_count": 3,
+  "answer_length": 315,
+  "answer_preview": "Lay persons who abuse Aryans can expect these five drawbacks: expulsion, a definite hindrance, committing a foul offense, being stricken by a grievous disease or illness, or dying muddled in thought ("
+}

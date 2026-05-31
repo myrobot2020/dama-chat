@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780131216241",
+  "name": "an1_app.rag.run_rag",
+  "query": "How does failing in morals lead to a loss of wealth, according to this sutta?",
+  "start_time": 1780131216.241338,
+  "status": "success",
+  "end_time": 1780131286.5700843,
+  "duration_ms": 70328.74631881714,
+  "chunks_count": 9,
+  "answer_length": 708,
+  "answer_preview": "Failing in morals can lead to a loss of wealth according to the sutta (AN 5.22.213). This happens because when one fails in morals, they may engage in activities such as gambling or taking liquor (cAN"
+}

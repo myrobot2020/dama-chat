@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780256794743",
+  "name": "an1_app.rag.run_rag",
+  "query": "Compare what AN 5.22.211 says about reviling Aryans with what AN 5.22.213 says about wealth loss.",
+  "start_time": 1780256794.74374,
+  "status": "success",
+  "end_time": 1780256794.7824492,
+  "duration_ms": 38.709163665771484,
+  "chunks_count": 0,
+  "answer_length": 87,
+  "answer_preview": "This query is not supported by the retrieved canonical or traditional commentary texts."
+}

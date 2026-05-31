@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780254135774",
+  "name": "an1_app.rag.run_rag",
+  "query": "What did the Buddha say about stinginess with tech-knowledge like coding?",
+  "start_time": 1780254135.7740824,
+  "status": "success",
+  "end_time": 1780254164.4016912,
+  "duration_ms": 28627.60877609253,
+  "chunks_count": 1,
+  "answer_length": 244,
+  "answer_preview": "The Buddha said that stinginess with dhamma (teachings) is the meanest form of stinginess. He also stated that if people who come to learn the dhamma do not show enough respect for the dhamma, monks a"
+}

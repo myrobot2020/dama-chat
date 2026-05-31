@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780141149802",
+  "name": "an1_app.rag.run_rag",
+  "query": "The sutta mentions a monk falling asleep without mindfulness. What specific five disadvantages arise from that, and which one involves physical impurity?",
+  "start_time": 1780141149.802133,
+  "status": "success",
+  "end_time": 1780141256.987202,
+  "duration_ms": 107185.0688457489,
+  "chunks_count": 12,
+  "answer_length": 931,
+  "answer_preview": "The sutta mentions that a monk who falls asleep without mindfulness experiences five disadvantages: (1) he sleeps and wakes badly, (2) he sees evil visions, (3) devas do not guard him, and (4) impurit"
+}

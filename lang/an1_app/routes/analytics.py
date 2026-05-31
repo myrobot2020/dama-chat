@@ -1,10 +1,18 @@
+import sys
+from pathlib import Path
 from typing import Annotated, Optional
 from fastapi import APIRouter, Request, Header, HTTPException
+
+# Ensure root is in path
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.append(str(ROOT_DIR))
+
 from ..models import FeedbackRequest, PedagogyEventIn
 from ..auth.deps import require_api_user
 from ..settings import settings
-import dama_fb # Import from root
-import dama_diy # Import from root
+import dama_firebase_auth as dama_fb
+import dama_diy_auth as dama_diy
 
 router = APIRouter()
 

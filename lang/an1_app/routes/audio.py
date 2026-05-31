@@ -1,14 +1,21 @@
 import os
-from fastapi import APIRouter, HTTPException, Query
+from typing import Annotated, Optional
+from fastapi import APIRouter, HTTPException, Query, Request, Header
 from fastapi.responses import JSONResponse
 from ..settings import settings
+from ..auth.deps import require_api_user
 
 router = APIRouter()
 
 @router.get("/audio_url")
-def api_audio_url(file: str = Query(..., min_length=1)):
+def api_audio_url(
+    request: Request,
+    file: str = Query(..., min_length=1),
+    authorization: Annotated[Optional[str], Header()] = None
+):
     """Generates a signed URL for GCS audio assets."""
-    # This logic is heavy on GCP deps, so we'll wrap it in a try-block
+    require_api_user(request, authorization)
+
     try:
         import google.auth
         from google.cloud import storage

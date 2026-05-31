@@ -183,21 +183,21 @@ function SuttaByIdScreen() {
             })()}
 
             {!!item.chain?.items?.length && (
-              <section className="mt-6">
+              <section className="relative z-10 mt-6">
                 <div className="label-mono text-muted-foreground mb-2">Key chain</div>
-                <div className="glass rounded-2xl p-4">
+                <div className="relative z-10 glass rounded-2xl p-4">
                   <div className="flex flex-wrap gap-2">
                     {item.chain.items.map((t) => (
                       <span
                         key={t}
-                        className="px-3 py-1 rounded-full bg-primary/10 ring-1 ring-primary/25 text-sm text-primary"
+                        className="relative z-10 px-3 py-1 rounded-full bg-primary/10 ring-1 ring-primary/25 text-sm text-primary"
                       >
                         {stripTranscriptNoise(t)}
                       </span>
                     ))}
                   </div>
                   {!!item.chain.category && (
-                    <div className="mt-3 label-mono text-muted-foreground">
+                    <div className="relative z-10 mt-3 label-mono text-muted-foreground">
                       Category: {item.chain.category}
                     </div>
                   )}

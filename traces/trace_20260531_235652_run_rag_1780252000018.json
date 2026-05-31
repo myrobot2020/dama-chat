@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780252000018",
+  "name": "an1_app.rag.run_rag",
+  "query": "Why does failing in moral conduct lead to a bad reputation for a person?",
+  "start_time": 1780252000.0185676,
+  "status": "success",
+  "end_time": 1780252012.0132148,
+  "duration_ms": 11994.64726448059,
+  "chunks_count": 1,
+  "answer_length": 105,
+  "answer_preview": "An unethical person gets a bad reputation because of their failure in ethics, as stated in (AN 5.22.213)."
+}

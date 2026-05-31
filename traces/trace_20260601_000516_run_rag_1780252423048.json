@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780252423048",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the specific dangers of becoming too devoted to a single monk?",
+  "start_time": 1780252423.048634,
+  "status": "success",
+  "end_time": 1780252516.7898915,
+  "duration_ms": 93741.25742912292,
+  "chunks_count": 1,
+  "answer_length": 1229,
+  "answer_preview": "1. If a person becomes too devoted to a single monk and that monk falls into error or is suspended by the Sangha, they may lose devotion for other monks (AN 5.25.250).\n2. From this loss of devotion, t"
+}

@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780202078365",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the dangers of becoming too personally devoted to a single monk?",
+  "start_time": 1780202078.3655283,
+  "status": "success",
+  "end_time": 1780202192.0893388,
+  "duration_ms": 113723.81043434143,
+  "chunks_count": 7,
+  "answer_length": 1451,
+  "answer_preview": "Becoming too personally devoted to a single monk can lead to several dangers, as described in the sutta AN 5.25.250. Firstly, if the monk falls into an error and is suspended by the Sangha, you may lo"
+}

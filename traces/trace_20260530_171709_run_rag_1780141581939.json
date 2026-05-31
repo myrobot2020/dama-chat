@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780141581939",
+  "name": "an1_app.rag.run_rag",
+  "query": "When someone fails in morals, what two specific immoral activities are named that directly cause loss of wealth?",
+  "start_time": 1780141581.9392245,
+  "status": "success",
+  "end_time": 1780141629.9300783,
+  "duration_ms": 47990.853786468506,
+  "chunks_count": 10,
+  "answer_length": 310,
+  "answer_preview": "In the provided excerpts, the sutta (AN 5.22.213) mentions two specific immoral activities that can cause loss of wealth for someone failing in morals:\n\n1. Neglecting duties (caused by breaking precep"
+}

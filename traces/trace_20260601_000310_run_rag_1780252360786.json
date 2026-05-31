@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780252360786",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the dangers for a monk spending too much time in the company of families?",
+  "start_time": 1780252360.786992,
+  "status": "success",
+  "end_time": 1780252390.2422104,
+  "duration_ms": 29455.21831512451,
+  "chunks_count": 1,
+  "answer_length": 316,
+  "answer_preview": "1. A monk who spends too much time in the company of families may experience amorousness (AN 5.23.226).\n2. This amorousness may lead to a foul offense (AN 5.23.226).\n3. He may also give up the trainin"
+}

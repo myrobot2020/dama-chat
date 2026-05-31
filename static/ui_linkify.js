@@ -6,6 +6,55 @@ fetch('http://127.0.0.1:7685/ingest/6975c974-9b9d-4128-9761-b8675de3184c',{metho
 // We keep them on `window` so the rest of the app can stay unchanged while modularizing.
 
 (function () {
+  const SUTTA_NAMES = {
+    "20.1.95": "Vappa Sutta",
+    "4.20.194": "Leopard Sutta",
+    "5.20.1210": "Sleep Sutta",
+    "5.22.211": "An Abuser Sutta",
+    "5.22.213": "Ethics Sutta",
+    "5.23.223": "Overstaying Sutta",
+    "5.23.226": "Visiting Families Sutta",
+    "5.24.234": "Very Helpful Sutta",
+    "5.24.235": "A Sympathetic Mendicant Sutta",
+    "5.25.250": "Faith in Individuals Sutta",
+    "5.26.254": "Five Kinds of Stinginess Sutta",
+    "7.7.65": "Kovilara Tree Sutta",
+    "7.7.66": "Respect Sutta",
+    "7.7.67": "Hen's Eggs Sutta"
+  };
+
+  function getSuttaName(ref) {
+    const clean = String(ref || '')
+      .replace(/^(cAN|pAN|AN)\s*/i, '')
+      .trim();
+    if (SUTTA_NAMES[clean]) return SUTTA_NAMES[clean];
+    
+    // Support loose match, e.g. mapping "5.250" or "an5.250" to "5.25.250"
+    const parts = clean.split('.');
+    if (parts.length === 2) {
+      const book = parts[0];
+      const number = parts[1];
+      for (const k of Object.keys(SUTTA_NAMES)) {
+        const kp = k.split('.');
+        if (kp[0] === book && kp[kp.length - 1] === number) {
+          return SUTTA_NAMES[k];
+        }
+      }
+    }
+    
+    // Check if clean is a simple number that matches the end of a key
+    if (/^\d+$/.test(clean)) {
+      for (const k of Object.keys(SUTTA_NAMES)) {
+        const kp = k.split('.');
+        if (kp[kp.length - 1] === clean) {
+          return SUTTA_NAMES[k];
+        }
+      }
+    }
+    
+    return null;
+  }
+
   function esc(s) {
     return (s ?? '').toString().replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   }
@@ -29,7 +78,11 @@ fetch('http://127.0.0.1:7685/ingest/6975c974-9b9d-4128-9761-b8675de3184c',{metho
   }
   function citeOpenButton(refInner, kind, wrapParens) {
     const r = normalizeSuttaCiteRef(String(refInner || '').trim());
-    const safe = esc(r);
+    const name = getSuttaName(r);
+    const prefix = r.startsWith('cAN') ? 'cAN ' : (r.startsWith('pAN') ? 'pAN ' : 'AN ');
+    const disp = name ? (prefix + name) : r;
+    
+    const safe = esc(disp);
     const a = escAttr(r);
     const k = kind === 'commentary' ? 'commentary' : 'sutta';
     const wrap = (wrapParens === undefined) ? true : !!wrapParens;
@@ -163,5 +216,7 @@ fetch('http://127.0.0.1:7685/ingest/6975c974-9b9d-4128-9761-b8675de3184c',{metho
   window.citeifyOutsideFences = citeifyOutsideFences;
   window.safeMdHtml = safeMdHtml;
   window.renderMarkdown = renderMarkdown;
+  window.getSuttaName = getSuttaName;
+  window.SUTTA_NAMES = SUTTA_NAMES;
 })();
 

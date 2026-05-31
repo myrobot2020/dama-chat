@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780198756556",
+  "name": "an1_app.rag.run_rag",
+  "query": "can u explain again please",
+  "start_time": 1780198756.556404,
+  "status": "success",
+  "end_time": 1780198809.4884458,
+  "duration_ms": 52932.04164505005,
+  "chunks_count": 9,
+  "answer_length": 243,
+  "answer_preview": "- AN 7.7.65 discusses the celestial coral tree and its connection to a monk's spiritual progress. (AN 7.7.65)\n   - In AN 7.7.66, the Buddha compares an aryan disciple's spiritual journey to the bloomi"
+}

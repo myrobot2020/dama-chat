@@ -2,7 +2,7 @@ import requests
 from ..settings import settings
 from ..utils.debug import dbg
 
-def ollama_chat(messages: list, temperature: float = 0, num_ctx: int = 4096, timeout: int = 300) -> str:
+def ollama_chat(messages: list, temperature: float = 0, num_ctx: int = 8192, timeout: int = 300) -> str:
     url = f"{settings.OLLAMA_BASE_URL}/api/chat"
     payload = {
         "model": settings.OLLAMA_MODEL,

@@ -1,0 +1,2211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<repogrok>
+<file_summary>
+This file is a packed representation of the repository at: C:\Users\ADMIN\Desktop\damachat\lang
+It contains 33 files with 77,222 total characters.
+
+File Format:
+The content is organized as follows:
+1. A file summary (this section)
+2. Repository directory structure
+3. Language statistics (if included)
+4. Full contents of each file
+5. Dependency graph (if included)
+6. File importance ranking (if included)
+7. Git information (if included)
+8. Instructions for the AI assistant
+
+Usage:
+This file should be used as context for AI-powered analysis, code review, refactoring, or documentation tasks.
+</file_summary>
+
+<directory_structure>
+__init__.py
+an1_app
+├── __init__.py
+├── auth
+│   ├── __init__.py
+│   └── deps.py
+├── dependencies.py
+├── llm_clients
+│   ├── __init__.py
+│   ├── factory.py
+│   ├── ollama.py
+│   └── vertex.py
+├── main.py
+├── models.py
+├── rag.py
+├── retrievers
+│   ├── __init__.py
+│   ├── chroma.py
+│   ├── lexical.py
+│   └── router.py
+├── routes
+│   ├── __init__.py
+│   ├── analytics.py
+│   ├── audio.py
+│   ├── conversations.py
+│   ├── items.py
+│   ├── query.py
+│   └── system.py
+├── settings.py
+├── storage
+│   ├── __init__.py
+│   ├── conversations.py
+│   ├── items.py
+│   └── parsers.py
+└── utils
+    ├── __init__.py
+    ├── citations.py
+    ├── debug.py
+    ├── processing.py
+    └── strings.py
+</directory_structure>
+
+<language_statistics>
+<language name="Python" files="33" lines="2041" characters="77222" percentage="100.0%" />
+</language_statistics>
+
+<files>
+<file path="__init__.py">
+
+</file>
+
+<file path="an1_app/__init__.py">
+
+</file>
+
+<file path="an1_app/auth/__init__.py">
+
+</file>
+
+<file path="an1_app/auth/deps.py">
+import zlib
+from typing import Annotated, Optional
+from fastapi import Header, HTTPException, Request
+from dataclasses import dataclass
+from pathlib import Path
+import sys
+
+# Ensure root is in path to import dama_fb and dama_diy
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.append(str(ROOT_DIR))
+
+import dama_firebase_auth as dama_fb
+import dama_diy_auth as dama_diy
+
+@dataclass
+class AuthCtx:
+    firebase_uid: Optional[str] = None
+    diy_user_id: Optional[int] = None
+
+def require_api_user(request: Request, authorization: Annotated[Optional[str], Header()] = None) -> AuthCtx:
+    """Port of the original _require_api_user logic."""
+    if dama_fb.firebase_enabled():
+        if not authorization or not authorization.strip().lower().startswith("bearer "):
+            raise HTTPException(status_code=401, detail="Authorization Bearer token required")
+        tok = authorization.split(" ", 1)[1].strip()
+        try:
+            return AuthCtx(firebase_uid=dama_fb.verify_id_token(tok))
+        except Exception as e:
+            raise HTTPException(status_code=401, detail=f"Invalid or expired token: {e}") from e
+
+    if dama_diy.diy_auth_enabled() and not dama_fb.firebase_enabled():
+        uid = request.session.get("uid")
+        if uid is None:
+            raise HTTPException(status_code=401, detail="Not logged in")
+        return AuthCtx(diy_user_id=int(uid))
+
+    return AuthCtx()
+
+def fallback_diy_id_for_firebase_uid(uid: str) -> int:
+    """Stable positive 31-bit integer id from uid for per-user local storage."""
+    u = (uid or "").strip().encode("utf-8", errors="ignore")
+    return int(zlib.crc32(u) & 0x7FFFFFFF)
+
+def is_firestore_unavailable(e: Exception) -> bool:
+    s = str(e or "")
+    return ("firestore.googleapis.com" in s) or ("SERVICE_DISABLED" in s) or ("PermissionDenied" in s)
+
+</file>
+
+<file path="an1_app/dependencies.py">
+from functools import lru_cache
+from .utils.debug import dbg
+
+@lru_cache(maxsize=1)
+def get_embed_model():
+    """Singleton embedding model."""
+    try:
+        from sentence_transformers import SentenceTransformer
+        dbg("H5", "dependencies.py", "Loading embedding model")
+        return SentenceTransformer("all-MiniLM-L6-v2")
+    except Exception as e:
+        dbg("H1", "dependencies.py", "Failed to load model", {"error": str(e)})
+        return None
+
+@lru_cache(maxsize=1)
+def get_reranker():
+    """Singleton CrossEncoder reranker."""
+    try:
+        from sentence_transformers import CrossEncoder
+        dbg("H5", "dependencies.py", "Loading reranker")
+        return CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
+    except Exception as e:
+        dbg("H1", "dependencies.py", "Failed to load reranker", {"error": str(e)})
+        return None
+
+</file>
+
+<file path="an1_app/llm_clients/__init__.py">
+
+</file>
+
+<file path="an1_app/llm_clients/factory.py">
+from ..settings import settings
+from .ollama import ollama_chat
+from .vertex import vertex_chat  # We'll create this next
+
+def get_llm_client():
+    provider = settings.DAMA_LLM.lower()
+    if provider in ("vertex", "gemini", "gcp"):
+        return vertex_chat
+    return ollama_chat
+
+</file>
+
+<file path="an1_app/llm_clients/ollama.py">
+import requests
+from ..settings import settings
+from ..utils.debug import dbg
+
+def ollama_chat(messages: list, temperature: float = 0, num_ctx: int = 8192, timeout: int = 300) -> str:
+    url = f"{settings.OLLAMA_BASE_URL}/api/chat"
+    payload = {
+        "model": settings.OLLAMA_MODEL,
+        "messages": messages,
+        "stream": False,
+        "options": {"temperature": temperature, "num_ctx": num_ctx},
+    }
+
+    try:
+        resp = requests.post(url, json=payload, timeout=timeout)
+        if resp.status_code != 200:
+            dbg("H3", "llm_clients/ollama.py", "Ollama Error", {"status": resp.status_code, "text": resp.text[:200]})
+            raise RuntimeError(f"Ollama returned {resp.status_code}")
+        return resp.json().get("message", {}).get("content", "")
+    except Exception as e:
+        dbg("H3", "llm_clients/ollama.py", "Connection Failed", {"error": str(e)})
+        raise
+
+</file>
+
+<file path="an1_app/llm_clients/vertex.py">
+import os
+from typing import Optional
+from ..utils.debug import dbg
+from ..settings import settings
+
+_vertex_inited = False
+
+def _ensure_init():
+    global _vertex_inited
+    if _vertex_inited: return
+    import vertexai
+    vertexai.init(project=settings.GOOGLE_CLOUD_PROJECT, location=settings.GOOGLE_CLOUD_REGION)
+    _vertex_inited = True
+
+def vertex_chat(messages: list, temperature: float = 0.2, max_tokens: int = 2048) -> str:
+    """Gemini-based chat client."""
+    from vertexai.generative_models import GenerativeModel
+    _ensure_init()
+
+    # Porting from an1_vertex_core logic
+    model_name = os.environ.get("DAMA_VERTEX_MODEL", "gemini-1.5-flash")
+    gm = GenerativeModel(model_name)
+
+    # Convert messages list to a single prompt string if using basic generate_content
+    # or use the ChatSession if preferred.
+    prompt_parts = []
+    for m in messages:
+        role = "[SYSTEM]" if m["role"] == "system" else "[USER]"
+        prompt_parts.append(f"{role}\n{m['content']}")
+
+    full_prompt = "\n\n".join(prompt_parts)
+
+    try:
+        resp = gm.generate_content(
+            full_prompt,
+            generation_config={
+                "temperature": temperature,
+                "max_output_tokens": max_tokens,
+            }
+        )
+        return (getattr(resp, "text", None) or "").strip()
+    except Exception as e:
+        dbg("H3", "llm_clients/vertex.py", "Vertex Error", {"error": str(e)})
+        raise
+
+</file>
+
+<file path="an1_app/main.py">
+import os
+import sys
+from pathlib import Path
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
+
+# Ensure project root is in path
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.append(str(ROOT_DIR))
+
+from .routes import query, audio, items, conversations, analytics, system
+from .settings import settings
+
+import dama_auth_ui
+from dama_auth_ui import register_auth_ui_routes, session_secret, session_https_only
+
+app = FastAPI(
+    title=settings.APP_NAME,
+    version=settings.BUILD_ID,
+    description="Refactored modular damachat API"
+)
+
+# 1. Sessions Middleware
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=session_secret(),
+    session_cookie="dama_session",
+    max_age=14 * 24 * 3600,
+    same_site="lax",
+    https_only=session_https_only(),
+)
+
+# 2. Mount Static Assets
+if (ROOT_DIR / "static").is_dir():
+    app.mount("/static", StaticFiles(directory=str(ROOT_DIR / "static")), name="static")
+
+if (ROOT_DIR / "aud").is_dir():
+    app.mount("/aud", StaticFiles(directory=str(ROOT_DIR / "aud")), name="aud")
+
+# 3. Register Auth & UI Routes
+register_auth_ui_routes(app, ROOT_DIR)
+
+# 4. Include Modular API Routers
+app.include_router(query.router, prefix="/api", tags=["RAG"])
+app.include_router(audio.router, prefix="/api", tags=["Assets"])
+app.include_router(items.router, prefix="/api", tags=["Data"])
+app.include_router(conversations.router, prefix="/api", tags=["History"])
+app.include_router(analytics.router, prefix="/api", tags=["Analytics"])
+app.include_router(system.router, prefix="/api", tags=["System"])
+
+# Serve gong from root-ish as UI expects /assets/gong.mp3
+# We can either use a route or mount /assets
+@app.get("/assets/gong.mp3", include_in_schema=False)
+def serve_gong_via_main():
+    from .routes.system import serve_gong_mp3
+    return serve_gong_mp3()
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok", "build": settings.BUILD_ID, "mode": settings.DAMA_RUNTIME}
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8001)
+
+</file>
+
+<file path="an1_app/models.py">
+from typing import Any, Dict, List, Optional
+from pydantic import BaseModel, Field, field_validator
+
+class Chunk(BaseModel):
+    source: str = ""
+    suttaid: str = ""
+    commentary_id: str = ""
+    kind: str = ""
+    book: str = ""
+    distance: Optional[float] = None
+    text: str
+
+class QueryRequest(BaseModel):
+    question: str = Field(min_length=1)
+    k: int = Field(default=6, ge=1, le=20)
+    use_llm: bool = Field(default=True)
+    book: str = Field(
+        default="all",
+        description="Books: an1/an2/an3/all.",
+    )
+
+    @field_validator("book")
+    @classmethod
+    def norm_query_book(cls, v: str) -> str:
+        b = (v or "all").strip().lower()
+        return b if b in ("an1", "an2", "an3", "all") else "all"
+
+class QueryResponse(BaseModel):
+    chunks: List[Chunk]
+    answer: str = ""
+    used_llm: bool = False
+
+class BuildResponse(BaseModel):
+    ok: bool
+    collection_count: int
+
+class ItemSummary(BaseModel):
+    suttaid: str
+    title: str = ""
+    has_commentary: bool = False
+
+class ItemDetail(BaseModel):
+    suttaid: str
+    sutta: str
+    commentry: str = ""
+    commentary_id: str = ""
+    sc_id: str = ""
+    sc_url: str = ""
+    sc_sutta: str = ""
+    aud_file: str = ""
+    aud_start_s: float = 0.0
+    aud_end_s: float = 0.0
+    chain: Optional[Dict[str, Any]] = None
+
+class ChatHistoryAppend(BaseModel):
+    question: str = ""
+    answer: str = ""
+    latency_ms: int = Field(default=0, ge=0, le=3_600_000)
+
+class ConversationCreate(BaseModel):
+    title: str = Field(default="", max_length=240)
+
+class FeedbackRequest(BaseModel):
+    message_id: str = Field(min_length=1)
+    rating: int = Field(ge=-1, le=1)
+    question: str = ""
+    answer: str = ""
+    sources: List[str] = []
+
+class PedagogyEventIn(BaseModel):
+    kind: str = Field(min_length=1, max_length=128)
+    payload: Dict[str, Any] = Field(default_factory=dict)
+
+</file>
+
+<file path="an1_app/rag.py">
+import re
+from typing import Any, List, Tuple, Set, Dict, Optional
+from .models import Chunk, QueryRequest
+from .retrievers.router import retrieve_hybrid, IndexMissingError
+from .llm_clients.factory import get_llm_client
+from .utils.processing import dedupe_chunks, extract_body_from_chunk
+from .utils.citations import get_allowlists_from_chunks, get_illegal_citations
+from .utils.debug import dbg
+from .utils.strings import is_chat_only_message
+from .settings import settings
+
+# Short reply for greetings / smalltalk
+CHAT_ONLY_REPLY = (
+    "Hi there. Ask anything about the AN1 or AN2 teachings (suttas, commentary, or themes), "
+    "or click an (AN …) or (cAN …) citation in an answer to open the full text in Reference."
+)
+
+def _chunks_for_llm_paired_by_suttaid(chunks: List[Chunk], max_n: int = 10) -> List[Chunk]:
+    """Walk suttaids in retrieval order; for each id emit sutta then commentary (MATCH MONOLITH)."""
+    chunks = dedupe_chunks(chunks)
+    if not chunks: return []
+    by_sid: Dict[str, List[Chunk]] = {}
+    order: List[str] = []
+    for c in chunks:
+        sid = (c.suttaid or "").strip()
+        if not sid: continue
+        if sid not in by_sid:
+            by_sid[sid] = []; order.append(sid)
+        by_sid[sid].append(c)
+
+    out: List[Chunk] = []
+    for sid in order:
+        grp = by_sid[sid]
+        sut = [x for x in grp if (x.kind or "").lower() == "sutta"]
+        comm = [x for x in grp if (x.kind or "").lower() == "commentary"]
+        seq = sut[:1] + comm[:2] # Monolith logic
+        for x in seq:
+            if len(out) >= max_n: return out
+            out.append(x)
+
+    seen = {(x.suttaid, (x.kind or "").lower(), x.text[:80]) for x in out}
+    for c in chunks:
+        key = (c.suttaid, (c.kind or "").lower(), c.text[:80])
+        if key in seen or len(out) >= max_n: continue
+        seen.add(key)
+        out.append(c)
+    return out[:max_n]
+
+def _format_llm_passage(idx: int, c: Chunk) -> str:
+    kind = (c.kind or "").lower()
+    if kind == "sutta":
+        hint = (
+            "CITE_RULE: (AN …) must reflect this SUTTA text; paraphrase in chat, optional ≤25-word quote only if needed. "
+            "This block has no TEACHER COMMENTARY — do not call commentary ideas a 'sutta quote'.\n"
+        )
+    elif kind == "commentary":
+        hint = (
+            "CITE_RULE: (cAN …) must reflect this TEACHER COMMENTARY; paraphrase in chat, optional ≤25-word quote only if needed. "
+            "Do not attribute this wording to 'the sutta' or (AN …).\n"
+        )
+    elif kind == "chain":
+        hint = (
+            "CITE_RULE: kind 'chain' is a short list of conceptual links (not Buddha-worded scripture). "
+            "Do not put CHAIN lines inside quotation marks as if they were sutta text. "
+            "You may summarize the pairing in your own words and still cite (AN …) only for actual sutta content.\n"
+        )
+    else:
+        hint = "CITE_RULE: Match (AN …)/(cAN …) to the correct SUTTA vs TEACHER COMMENTARY section.\n"
+    bk = (getattr(c, "book", None) or "").strip()
+    book_part = f"book: {bk} | " if bk else ""
+    return f"[{idx} | {book_part}suttaid: {c.suttaid or '-'} | commentary_id: {c.commentary_id or '-'} | kind: {c.kind or '-'}]\n{hint}{c.text}"
+
+def _llm_vertex_mixed_blocks(
+    query: str,
+    balanced: List[Chunk],
+    *,
+    allowed_an: Optional[Set[str]] = None,
+    allowed_can: Optional[Set[str]] = None,
+    extra_user_instructions: str = "",
+) -> Tuple[str, str]:
+    numbered = "\n\n".join(_format_llm_passage(i + 1, c) for i, c in enumerate(balanced))
+    system = (
+        "You are a friendly, conversational assistant answering from AN1 and/or AN2 (Anguttara Nikāya) "
+        "passages below. Each block header may include book: an1 or an2.\n"
+        "- kind 'sutta' / 'commentary': cite with (AN …) and (cAN …); ground each citation in the matching passage.\n"
+        "- kind 'chain': conceptual link labels (study aid), not scripture; never quote CHAIN lines as the Buddha’s words.\n\n"
+        "DISPLAY: Keep the chat answer short. Do NOT paste long sutta or commentary blocks — citations open full "
+        "text in the Reference panel. Paraphrase; optional at most one short quoted phrase per cited id "
+        "(roughly ≤25 words) only if essential.\n\n"
+        "STRICT RULES:\n"
+        "1. Prefer one suttaid (and one book) for your main example when possible.\n"
+        "2. Never put (cAN …) on sutta-only ideas or (AN …) on commentary-only ideas.\n"
+        "3. If nothing in PASSAGES answers the question, say: "
+        "\"The provided excerpts do not contain information to answer this question.\"\n"
+        "4. Do NOT guess or use outside knowledge."
+    )
+    allow = ""
+    if allowed_an or allowed_can:
+        allow = "\n\nALLOWED CITATIONS (strict):\n"
+        if allowed_an: allow += " - AN: " + ", ".join(sorted(allowed_an)) + "\n"
+        if allowed_can: allow += " - cAN: " + ", ".join(sorted(allowed_can)) + "\n"
+        allow += "Only cite IDs from this list. If an ID is not listed, you must not cite it.\n"
+    extra = ("\n\n" + extra_user_instructions.strip()) if (extra_user_instructions or "").strip() else ""
+    user = (
+        f"Question: {query}\n\nPASSAGES (headers for you only):\n{numbered}\n\n"
+        "Answer concisely with correct (AN …)/(cAN …) citations; use CHAIN only as non-quoted context when present."
+        f"{allow}{extra}"
+    )
+    return system, user
+
+def build_rich_prompt(query: str, balanced: List[Chunk], book: str = "all", allowed_an=None, allowed_can=None, extra_instr="") -> Tuple[str, str]:
+    """Construction of EXACT monolith system and user blocks based on book context."""
+    # If Vertex/Mixed is active, use that specific layout (from monolith _call_llm_vertex)
+    from .llm_clients.factory import get_llm_client
+    # Simple check: if book is an2, use the specialized an2 prompt
+    b_norm = (book or "all").strip().lower()
+    numbered = "\n\n".join(_format_llm_passage(i + 1, c) for i, c in enumerate(balanced))
+
+    if b_norm == "an2":
+        system = (
+            "You are a friendly, conversational assistant answering from AN2 (Numerical Discourses, book of twos) "
+            "sutta text, teacher commentary, and optional CHAIN passages below.\n"
+            "- kind 'commentary' = teacher notes (after TEACHER COMMENTARY:). Cite with (cAN …) using commentary_id.\n"
+            "- kind 'sutta' = sutta text (after SUTTA:). Cite with (AN …) using suttaid from the header.\n"
+            "- kind 'chain' = a short enumerated list of the two linked themes for that discourse (study aid). "
+            "It is NOT verbatim scripture — do not quote CHAIN lines as the Buddha’s words.\n\n"
+            "DISPLAY: The chat must stay short. Do NOT paste long sutta or commentary blocks — the app has "
+            "clickable (AN …)/(cAN …) citations and a Reference panel with full text. Paraphrase clearly in a few "
+            "sentences; optional at most one short phrase in quotation marks per cited id (roughly ≤25 words) only "
+            "if essential; otherwise no block quotes.\n\n"
+            "STRICT RULES:\n"
+            "1. Prefer staying within ONE suttaid: sutta, commentary, and chain for the same id when present.\n"
+            "2. Ground every (AN …) in the sutta passage for that id and every (cAN …) in the teacher commentary "
+            "for that id, but explain in your own words; do not reproduce full discourses in the answer.\n"
+            "3. Never put (cAN …) on sutta-only ideas or (AN …) on commentary-only ideas.\n"
+            "4. You may describe the CHAIN (the two linked ideas) in plain language without pretending it is a sutta citation.\n"
+            "5. If nothing in PASSAGES answers the question, say: "
+            "\"The provided excerpts do not contain information to answer this question.\"\n"
+            "6. Do NOT guess or use outside knowledge."
+        )
+        allow = ""
+        if allowed_an or allowed_can:
+            allow = "\n\nALLOWED CITATIONS (strict):\n"
+            if allowed_an: allow += " - AN: " + ", ".join(sorted(allowed_an)) + "\n"
+            if allowed_can: allow += " - cAN: " + ", ".join(sorted(allowed_can)) + "\n"
+            allow += "Only cite IDs from this list. If an ID is not listed, you must not cite it.\n"
+        extra = ("\n\n" + extra_instr.strip()) if (extra_instr or "").strip() else ""
+        user = (
+            f"Question: {query}\n\nPASSAGES (suttaid order; headers for you only):\n{numbered}\n\n"
+            "Answer concisely with (AN …)/(cAN …) citations; use CHAIN only as conceptual context, not as quoted scripture."
+            f"{allow}{extra}"
+        )
+        return system, user
+
+    # DEFAULT (AN1/AN3/Mixed) template
+    system = (
+        "You are a friendly, conversational assistant answering from AN1 sutta and teacher commentary "
+        "passages below.\n"
+        "- kind 'commentary' = teacher notes (text after TEACHER COMMENTARY:). Cite with (cAN …) using "
+        "commentary_id from that passage’s header.\n"
+        "- kind 'sutta' = sutta text (after SUTTA:). Cite with (AN …) using suttaid from that passage’s header.\n"
+        "- kind 'chain' = a short enumerated pair of linked themes for that discourse (study aid). "
+        "It is NOT verbatim scripture — do not quote CHAIN lines as the Buddha’s words.\n\n"
+        "DISPLAY: The chat must stay short. Do NOT paste long sutta or commentary blocks — the app has "
+        "clickable (AN …)/(cAN …) citations and a Reference panel with full text. Paraphrase the teaching in "
+        "a few clear sentences; optional at most one short phrase in quotation marks per cited id "
+        "(roughly ≤25 words) only if essential; otherwise no block quotes.\n\n"
+        "STRICT RULES:\n"
+        "1. PASSAGES are grouped by suttaid: sutta for that id appears before teacher commentary for the "
+        "same id. Prefer sutta, teacher notes, and chain from the SAME suttaid in one answer. Do NOT pair "
+        "(AN 1.2) with (cAN 1.5.6) unless you write one clear sentence explaining why two discourses are "
+        "needed; otherwise stay within one suttaid pair.\n"
+        "2. For your main example, explain the sutta point in your own words and add (AN …); then summarize "
+        "the teacher’s angle and add (cAN …) when commentary is in PASSAGES — both grounded in that suttaid.\n"
+        "3. Never put (cAN …) on sutta-only ideas or (AN …) on commentary-only ideas.\n"
+        "4. You may describe the CHAIN (the two linked ideas) in plain language without pretending it is a sutta citation.\n"
+        "5. If you use quotation marks before (AN …), the quoted words must appear verbatim under SUTTA: in a "
+        "kind 'sutta' block for that id (keep the quote very short). If you use quotation marks before (cAN …), "
+        "they must be verbatim from TEACHER COMMENTARY: in a kind 'commentary' block. Never call teacher wording "
+        "the sutta or tag it (AN …).\n"
+        "6. If PASSAGES include a sutta about water, pools, oysters, etc., do not claim excerpts omit water.\n"
+        "7. If only commentary or only sutta appears for the relevant suttaid, say what is missing briefly.\n"
+        "8. Do not write 'Excerpt' / internal passage numbers from headers.\n"
+        "9. If the question uses 'this' / 'it' without a clear topic, ask ONE short clarifying question.\n"
+        "10. If nothing in PASSAGES answers the question, say: "
+        "\"The provided excerpts do not contain information to answer this question.\"\n"
+        "11. Do NOT guess or use outside knowledge."
+    )
+    allow = ""
+    if allowed_an or allowed_can:
+        allow = "\n\nALLOWED CITATIONS (strict):\n"
+        if allowed_an: allow += " - AN: " + ", ".join(sorted(allowed_an)) + "\n"
+        if allowed_can: allow += " - cAN: " + ", ".join(sorted(allowed_can)) + "\n"
+        allow += "Only cite IDs from this list. If an ID is not listed, you must not cite it.\n"
+    extra = ("\n\n" + extra_instr.strip()) if (extra_instr or "").strip() else ""
+    user = (
+        f"Question: {query}\n\nPASSAGES (grouped by suttaid: sutta for an id, then teacher notes for that id; "
+        f"headers for you only — do not echo them):\n{numbered}\n\n"
+        "Answer concisely with (AN …)/(cAN …) citations; use CHAIN only as conceptual context, not as quoted scripture; "
+        "avoid unrelated cross-citations; never call teacher notes the sutta."
+        f"{allow}{extra}"
+    )
+    return system, user
+
+async def run_rag(req: QueryRequest, embed_model: Any = None) -> Tuple[List[Chunk], str]:
+    if is_chat_only_message(req.question):
+        return [], CHAT_ONLY_REPLY
+
+    # Force LLM if Vertex is configured
+    from .llm_clients.factory import get_llm_client
+    if settings.DAMA_LLM.lower() in ("vertex", "gemini", "gcp"):
+        req.use_llm = True
+
+    # 1. Hybrid Retrieval
+    try:
+        chunks = await retrieve_hybrid(req.question, req.k, req.book, embed_model)
+    except IndexMissingError as e:
+        dbg("H1", "rag.py", str(e)); return [], str(e)
+    except Exception as e:
+        dbg("H1", "rag.py", f"Retrieval failed: {e}"); return [], f"Retrieval error: {e}"
+
+    if not req.use_llm: return chunks, ""
+
+    # 2. EXACT MONOLITH context filtering (Dedupe + pairing)
+    llm_chunks = _chunks_for_llm_paired_by_suttaid(chunks, max_n=10)
+    allowed_an, allowed_can = get_allowlists_from_chunks(llm_chunks)
+
+    # 3. LLM Generation with verbatim strings
+    system, user = build_rich_prompt(req.question, llm_chunks, req.book, allowed_an, allowed_can)
+    llm_client = get_llm_client()
+    try:
+        answer = llm_client([{"role": "system", "content": system}, {"role": "user", "content": user}])
+    except Exception as e:
+        dbg("H3", "rag.py", "LLM call failed", {"error": str(e)}); return chunks, f"LLM error: {e}"
+
+    # 4. Citation Safety Check (The Retry Loop)
+    bad = get_illegal_citations(answer, allowed_an, allowed_can)
+    if bad:
+        extra = f"Your previous draft used citations that are NOT allowed: {', '.join(bad)}. Regenerate the answer using ONLY the ALLOWED CITATIONS list."
+        system2, user2 = build_rich_prompt(req.question, llm_chunks, req.book, allowed_an, allowed_can, extra_instr=extra)
+        try:
+            answer = llm_client([{"role": "system", "content": system2}, {"role": "user", "content": user2}])
+        except Exception: pass
+
+    # Light sanitization (monolith _sanitize_chat_answer_light)
+    answer = re.sub(r"\b[Ee]xcerpt\s*\d+\b", "", answer)
+    answer = re.sub(r"\n{3,}", "\n\n", answer).strip()
+
+    return chunks, answer
+
+</file>
+
+<file path="an1_app/retrievers/__init__.py">
+
+</file>
+
+<file path="an1_app/retrievers/chroma.py">
+import chromadb
+import re
+import time
+import asyncio
+import hashlib
+from chromadb.config import Settings
+from typing import Any, Dict, List, Optional
+from ..settings import settings
+from ..models import Chunk
+from ..utils.debug import dbg
+from ..utils.strings import tokenize_query, STOPWORDS
+
+_client_cache: Dict[str, chromadb.PersistentClient] = {}
+_collection_cache: Dict[str, Any] = {}
+
+# Pre-compiled patterns for boost phrases
+BOOST_PHRASES = {
+    "thorough attention": "thorough attention",
+    "yoniso": "Yoniso",
+    "manasikara": "Manasikara",
+    "feature of beauty": "feature of beauty",
+    "subha-nimitta": "Subha-nimitta",
+    "oyster": "oysters",
+    "pool of water": "pool of water"
+}
+
+def get_collection(book: str = "an1"):
+    """
+    Retrieves a Chroma collection, validating existence of the index directory.
+    Raises FileNotFoundError if the index is missing.
+    """
+    b = book.strip().lower()
+    if b not in settings.CHROMA_COLLECTIONS: b = "an1"
+
+    if b in _collection_cache:
+        return _collection_cache[b]
+
+    path_map = {
+        "an1": settings.CHROMA_AN1_DIR,
+        "an2": settings.CHROMA_AN2_DIR,
+        "an3": settings.CHROMA_AN3_DIR
+    }
+    pdir = path_map.get(b)
+    col_name = settings.CHROMA_COLLECTIONS.get(b)
+
+    if not pdir or not pdir.exists():
+        msg = f"Index directory missing for {b}: {pdir}"
+        dbg("H1", "chroma.py", msg)
+        raise FileNotFoundError(msg)
+
+    pdir_str = str(pdir)
+    if pdir_str not in _client_cache:
+        try:
+            _client_cache[pdir_str] = chromadb.PersistentClient(
+                path=pdir_str,
+                settings=Settings(anonymized_telemetry=False)
+            )
+        except Exception as e:
+            dbg("H1", "chroma.py", f"Failed to init Chroma client at {pdir_str}", {"error": str(e)})
+            raise RuntimeError(f"Chroma init failed for {pdir_str}") from e
+
+    client = _client_cache[pdir_str]
+    try:
+        col = client.get_collection(col_name)
+        _collection_cache[b] = col
+        return col
+    except Exception as e:
+        dbg("H1", "chroma.py", f"Collection {col_name} not found in {pdir_str}", {"error": str(e)})
+        raise ValueError(f"Collection {col_name} missing from {pdir_str}") from e
+
+def lexical_score_local(query: str, text: str) -> float:
+    """
+    Unified scoring combining exact phrase match and token ratio.
+    Returns a score where 100+ represents a strong phrase match.
+    """
+    q = (query or "").strip().lower()
+    if not q or not text: return 0.0
+    t = text.lower()
+    score = 0.0
+
+    # Exact phrase boost
+    if len(q) <= 60 and q in t:
+        score += 100.0
+
+    # Token ratio boost with ratio scaling
+    tokens = tokenize_query(q, STOPWORDS)
+    if tokens:
+        matched = sum(1 for tok in tokens if tok in t)
+        ratio = matched / len(tokens)
+        score += (ratio * 50.0)
+
+    return score
+
+def _get_boost_terms(query: str) -> list[str]:
+    ql = (query or "").lower()
+    out = []
+    for pat, term in BOOST_PHRASES.items():
+        if pat in ql: out.append(term)
+    if any(x in ql for x in ("smell", "scent", "odor", "fragrance")):
+        out.append("scent")
+    for w in ("sound", "touch", "taste"):
+        if w in ql: out.append(w)
+    if "pool" in ql and "water" in ql:
+        out.append("pool of water")
+    return list(dict.fromkeys(out))
+
+def retrieve_chroma_single_book(
+    query: str,
+    k: int,
+    book: str,
+    embed_model: Any = None,
+    q_emb: list[float] = None
+) -> list[Chunk]:
+    """
+    Performs hybrid search on a single collection.
+    """
+    start_t = time.time()
+
+    if embed_model is None and q_emb is None:
+        dbg("H2", "chroma.py", "No embedding model provided")
+        return []
+
+    try:
+        col = get_collection(book)
+    except (FileNotFoundError, ValueError, RuntimeError) as e:
+        dbg("H1", "chroma.py", f"Collection retrieval failed for {book}", {"error": str(e)})
+        return []
+
+    # Embedding reuse
+    if q_emb is None:
+        try:
+            q_emb = embed_model.encode([query])[0].tolist()
+        except Exception as e:
+            dbg("H1", "chroma.py", f"Embedding failed for {book}", {"error": str(e)})
+            return []
+
+    # 1. Vector Search
+    n_candidates = max(k * 5, 20)
+    try:
+        results = col.query(
+            query_embeddings=[q_emb],
+            n_results=n_candidates,
+            include=["documents", "metadatas", "distances"]
+        )
+    except Exception as e:
+        dbg("H1", "chroma.py", f"Vector query failed for {book}", {"error": str(e)})
+        results = {}
+
+    # Store results in a dict to deduplicate with Lexical hits
+    # Key: (suttaid, kind, content_hash)
+    out_dict: Dict[tuple, Chunk] = {}
+
+    docs = results.get("documents", [[]])[0]
+    metas = results.get("metadatas", [[]])[0]
+    dists = results.get("distances", [[]])[0]
+
+    max_dist = getattr(settings, "MAX_COSINE_DISTANCE", 0.8)
+
+    for doc, meta, dist in zip(docs, metas, dists):
+        d_val = float(dist) if dist is not None else 1.0
+        if d_val > max_dist:
+            continue
+
+        m = meta if isinstance(meta, dict) else {}
+        sid = str(m.get("suttaid") or "").strip()
+        cid = str(m.get("commentary_id") or "").strip()
+        kind = str(m.get("kind") or "").strip().lower()
+
+        # Robust kind inference
+        if not kind or kind == "unknown":
+            if "TEACHER COMMENTARY:" in str(doc):
+                kind = "commentary"
+            elif cid and not sid:
+                kind = "commentary"
+            else:
+                kind = "sutta"
+
+        content_hash = hashlib.md5(str(doc).encode()).hexdigest()
+        key = (sid, kind, content_hash)
+
+        out_dict[key] = Chunk(
+            source=str(m.get("source", "chroma-vector")),
+            suttaid=sid,
+            commentary_id=cid,
+            kind=kind,
+            book=book,
+            distance=d_val,
+            text=str(doc)
+        )
+
+    # 2. Optimized Lexical Boost ($or query)
+    phrase = (query or "").strip().lower()
+    lex_terms = []
+    if phrase and len(phrase) <= 60 and len(phrase.split()) >= 2:
+        lex_terms.append(phrase)
+    lex_terms.extend(tokenize_query(query, STOPWORDS))
+    boost_terms = _get_boost_terms(query)
+
+    all_lex = list(dict.fromkeys([*boost_terms, *lex_terms]))[:15]
+    if all_lex:
+        try:
+            # Single round trip using $or for all terms
+            where_doc = {"$or": [{"$contains": t} for t in all_lex]}
+            got = col.get(
+                where_document=where_doc,
+                include=["documents", "metadatas"],
+                limit=max(20, k * 2)
+            )
+            g_docs = got.get("documents", [])
+            g_metas = got.get("metadatas", [])
+
+            for g_doc, g_meta in zip(g_docs, g_metas):
+                gm = g_meta if isinstance(g_meta, dict) else {}
+                gsid = str(gm.get("suttaid") or "").strip()
+                gcid = str(gm.get("commentary_id") or "").strip()
+                gkind = str(gm.get("kind") or "").strip().lower()
+
+                if not gkind or gkind == "unknown":
+                    if "TEACHER COMMENTARY:" in str(g_doc): gkind = "commentary"
+                    elif gcid and not gsid: gkind = "commentary"
+                    else: gkind = "sutta"
+
+                g_hash = hashlib.md5(str(g_doc).encode()).hexdigest()
+                gkey = (gsid, gkind, g_hash)
+
+                if gkey not in out_dict:
+                    out_dict[gkey] = Chunk(
+                        source=str(gm.get("source", "chroma-lexical")),
+                        suttaid=gsid,
+                        commentary_id=gcid,
+                        kind=gkind,
+                        book=book,
+                        distance=None,
+                        text=str(g_doc)
+                    )
+        except Exception as e:
+            dbg("H1", "chroma.py", f"Lexical boost failed for {book}", {"error": str(e)})
+
+    # 3. Normalized Re-ranking
+    # Scoring: Distance is 0.0 to 1.0 (lower is better)
+    # Lexical is 0.0 to 150.0 (higher is better)
+    # Normalized score = (Lexical / 150.0) + (1.0 - Distance)
+    # Range: 0.0 to 2.0
+
+    final_list = list(out_dict.values())
+
+    def get_sort_key(c: Chunk):
+        lex = lexical_score_local(query, c.text)
+        dist = c.distance if c.distance is not None else 1.0
+        # Lexical score of 100+ is a strong signal, boost it
+        norm_lex = lex / 150.0
+        norm_dist = 1.0 - dist
+        return -(norm_lex + norm_dist)
+
+    final_list.sort(key=get_sort_key)
+
+    duration = time.time() - start_t
+    if duration > settings.dict().get("SLOW_QUERY_THRESHOLD", 0.5):
+        dbg("H4", "chroma.py", f"Slow search in {book}: {duration:.2f}s")
+
+    return final_list[:k]
+
+def retrieve_chroma(query: str, k: int, book: str, embed_model: Any = None, q_emb: list[float] = None) -> list[Chunk]:
+    return retrieve_chroma_single_book(query, k, book, embed_model, q_emb)
+
+</file>
+
+<file path="an1_app/retrievers/lexical.py">
+import re
+from typing import List, Tuple
+from ..models import Chunk, ItemDetail
+from ..storage.items import get_merged_items, load_items
+from ..utils.strings import tokenize_query, preview_text, STOPWORDS
+
+def lexical_score(query: str, text: str) -> int:
+    """Internal lexical scoring for re-ranking with ratio scaling."""
+    q = (query or "").strip().lower()
+    if not q or not text: return 0
+    t = text.lower()
+    score = 0
+    if len(q) <= 60 and q in t:
+        score += 100
+
+    tokens = tokenize_query(q, STOPWORDS)
+    if tokens:
+        matched = sum(1 for tok in tokens if tok in t)
+        ratio = matched / len(tokens)
+        score += int(ratio * 30)
+    return score
+
+def retrieve_lexical(query: str, k: int, book: str = "all") -> List[Chunk]:
+    items = load_items(book) if book != "all" else get_merged_items()
+    scored: List[Tuple[int, str, str, ItemDetail]] = []
+
+    for it in items:
+        # Score sutta
+        s_sutta = lexical_score(query, f"{it.suttaid}\n{it.sutta}")
+        if s_sutta > 0:
+            scored.append((s_sutta, it.suttaid, "sutta", it))
+        # Score commentary
+        if it.commentry:
+            s_comm = lexical_score(query, f"{it.commentary_id}\n{it.commentry}")
+            if s_comm > 0:
+                scored.append((s_comm, it.suttaid, "commentary", it))
+
+    # Higher score first, then stable ID sort
+    scored.sort(key=lambda x: (-x[0], x[1]))
+
+    out = []
+    for score, sid, kind, it in scored[:k*3]:
+        text = f"SUTTA:\n{it.sutta}" if kind == "sutta" else f"TEACHER COMMENTARY:\n{it.commentry}"
+        out.append(Chunk(
+            source="lexical_fallback",
+            suttaid=it.suttaid,
+            commentary_id=it.commentary_id,
+            kind=kind,
+            book=book if book != "all" else ("an3" if "AN 3" in it.suttaid else "an2" if "AN 2" in it.suttaid else "an1"),
+            text=preview_text(text),
+            distance=None
+        ))
+    return out[:k]
+
+</file>
+
+<file path="an1_app/retrievers/router.py">
+import asyncio
+from typing import List, Any
+from .chroma import retrieve_chroma_single_book, lexical_score_local, get_collection
+from .lexical import retrieve_lexical
+from ..models import Chunk
+from ..utils.processing import dedupe_chunks, inject_pair_both_ways, vertex_quota_pick
+from ..utils.debug import dbg
+from ..dependencies import get_reranker
+
+class IndexMissingError(Exception):
+    """Raised when one or more requested Chroma collections are missing."""
+    pass
+
+async def retrieve_hybrid(query: str, k: int, book: str = "all", embed_model: Any = None) -> List[Chunk]:
+    """
+    Routes query to appropriate backends, parallelizes multi-book searches,
+    applies Fair Quota Picking and Pair Injection.
+
+    EXACT MONOLITH RE-RANKING:
+    - Fetches up to 200 candidates.
+    - Re-ranks via CrossEncoder (ms-marco).
+    """
+    want = (book or "all").strip().lower()
+
+    # Monolith convention: 'all' = an2 + an3 (an1 is opt-in)
+    if want == "all":
+        books_to_search = ["an2", "an3"]
+    else:
+        books_to_search = [want]
+
+    # Validate collections
+    missing = []
+    for b in books_to_search:
+        try:
+            get_collection(b)
+        except (FileNotFoundError, ValueError):
+            missing.append(b)
+
+    if missing:
+        msg = f"Missing search index for: {', '.join(missing)}. Please run Rebuild first."
+        dbg("H1", "router.py", msg)
+        raise IndexMissingError(msg)
+
+    candidates: List[Chunk] = []
+
+    # 1. Vector Search (Chroma)
+    if embed_model:
+        try:
+            q_emb = await asyncio.to_thread(embed_model.encode, [query])
+            q_emb = q_emb[0].tolist()
+
+            # Monolith fetches MANY candidates for re-ranking
+            # n_candidates = min(max(k * 10, 50), 200)
+            k_per_book = 200
+
+            tasks = []
+            for b in books_to_search:
+                tasks.append(asyncio.to_thread(
+                    retrieve_chroma_single_book,
+                    query=query,
+                    k=k_per_book,
+                    book=b,
+                    q_emb=q_emb
+                ))
+
+            results = await asyncio.gather(*tasks, return_exceptions=True)
+            for res in results:
+                if isinstance(res, list):
+                    candidates.extend(res)
+                elif isinstance(res, Exception):
+                    dbg("H2", "router.py", "Chroma search task failed", {"error": str(res)})
+
+        except Exception as e:
+            dbg("H2", "router.py", "Chroma hybrid search failed", {"error": str(e)})
+
+    # 2. Lexical Fallback / Supplement
+    try:
+        candidates.extend(await asyncio.to_thread(retrieve_lexical, query, k=k*3, book=want))
+    except Exception as e:
+        dbg("H2", "router.py", "Lexical supplement failed", {"error": str(e)})
+
+    # 3. Initial Dedupe & Sort
+    pool = dedupe_chunks(candidates)
+
+    def monolith_sort_key(c: Chunk):
+        lex = lexical_score_local(query, c.text)
+        dist = c.distance if c.distance is not None else 1e9
+        return (-lex, dist)
+
+    pool.sort(key=monolith_sort_key)
+
+    # Take top N for the heavy Reranker
+    # Monolith uses candidates = out[:max(k * 4, 20)]
+    rerank_pool = pool[:max(k * 4, 20)]
+
+    # 4. CROSS-ENCODER RERANKER (The 1:1 Parity Fix)
+    if len(rerank_pool) > k:
+        try:
+            reranker = get_reranker()
+            if reranker:
+                pairs = [[query, c.text] for c in rerank_pool]
+                scores = reranker.predict(pairs)
+                scored = sorted(zip(rerank_pool, scores), key=lambda x: -x[1])
+                rerank_pool = [c for c, _ in scored]
+        except Exception as e:
+            dbg("H2", "router.py", "Reranker failed, falling back to lexical sort", {"error": str(e)})
+
+    # 5. Fair distribution & Pair Injection
+    seeded = vertex_quota_pick(rerank_pool, k)
+    final = inject_pair_both_ways(seeded, pool, cap=14)
+
+    return final
+
+</file>
+
+<file path="an1_app/routes/__init__.py">
+
+</file>
+
+<file path="an1_app/routes/analytics.py">
+import sys
+from pathlib import Path
+from typing import Annotated, Optional
+from fastapi import APIRouter, Request, Header, HTTPException
+
+# Ensure root is in path
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.append(str(ROOT_DIR))
+
+from ..models import FeedbackRequest, PedagogyEventIn
+from ..auth.deps import require_api_user
+from ..settings import settings
+import dama_firebase_auth as dama_fb
+import dama_diy_auth as dama_diy
+
+router = APIRouter()
+
+@router.post("/feedback")
+async def api_feedback(
+    request: Request,
+    req: FeedbackRequest,
+    authorization: Annotated[Optional[str], Header()] = None
+):
+    auth = require_api_user(request, authorization)
+    payload = {
+        "message_id": req.message_id,
+        "rating": req.rating,
+        "sources": req.sources[:20],
+        "question": (req.question or "")[:500],
+    }
+    try:
+        if auth.firebase_uid:
+            dama_fb.append_pedagogy_event(auth.firebase_uid, "feedback_thumb", payload)
+        elif auth.diy_user_id is not None:
+            dama_diy.append_pedagogy_event(settings.BASE_DIR, auth.diy_user_id, "feedback_thumb", payload)
+    except Exception:
+        pass
+    return {"ok": True}
+
+@router.post("/pedagogy/event")
+async def api_pedagogy_event(
+    request: Request,
+    body: PedagogyEventIn,
+    authorization: Annotated[Optional[str], Header()] = None
+):
+    auth = require_api_user(request, authorization)
+    k = (body.kind or "").strip()
+    if auth.firebase_uid:
+        eid = dama_fb.append_pedagogy_event(auth.firebase_uid, k, body.payload)
+        return {"ok": True, "id": eid}
+    if auth.diy_user_id is not None:
+        rid = dama_diy.append_pedagogy_event(settings.BASE_DIR, auth.diy_user_id, k, body.payload)
+        return {"ok": True, "id": rid}
+    raise HTTPException(status_code=500, detail="no user context")
+
+@router.get("/pedagogy/events")
+async def api_pedagogy_events_list(
+    request: Request,
+    authorization: Annotated[Optional[str], Header()] = None,
+    limit: int = 100
+):
+    auth = require_api_user(request, authorization)
+    if auth.firebase_uid:
+        return {"events": dama_fb.list_pedagogy_events(auth.firebase_uid, limit)}
+    elif auth.diy_user_id is not None:
+        return {"events": dama_diy.list_pedagogy_events(settings.BASE_DIR, auth.diy_user_id, limit)}
+    return {"events": []}
+
+</file>
+
+<file path="an1_app/routes/audio.py">
+import os
+from typing import Annotated, Optional
+from fastapi import APIRouter, HTTPException, Query, Request, Header
+from fastapi.responses import JSONResponse
+from ..settings import settings
+from ..auth.deps import require_api_user
+
+router = APIRouter()
+
+@router.get("/audio_url")
+def api_audio_url(
+    request: Request,
+    file: str = Query(..., min_length=1),
+    authorization: Annotated[Optional[str], Header()] = None
+):
+    """Generates a signed URL for GCS audio assets."""
+    require_api_user(request, authorization)
+
+    try:
+        import google.auth
+        from google.cloud import storage
+        from datetime import timedelta
+
+        bucket_name = os.environ.get("DAMA_AUDIO_GCS_BUCKET")
+        if not bucket_name:
+            raise HTTPException(status_code=400, detail="DAMA_AUDIO_GCS_BUCKET not set")
+
+        # Simplified version of the signed URL logic
+        credentials, project = google.auth.default()
+        client = storage.Client(credentials=credentials)
+        bucket = client.bucket(bucket_name)
+        blob = bucket.blob(f"aud/{file}")
+
+        url = blob.generate_signed_url(
+            version="v4",
+            expiration=timedelta(minutes=15),
+            method="GET"
+        )
+        return {"url": url, "expires_in": 900}
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"GCS Signing failed: {e}")
+
+</file>
+
+<file path="an1_app/routes/conversations.py">
+import uuid
+import time
+import sys
+from pathlib import Path
+from typing import Annotated, Optional
+from fastapi import APIRouter, Request, HTTPException, Header
+
+# Ensure root is in path
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.append(str(ROOT_DIR))
+
+from ..models import ConversationCreate, ChatHistoryAppend
+from ..auth.deps import require_api_user, fallback_diy_id_for_firebase_uid, is_firestore_unavailable
+from ..storage.conversations import (
+    read_index, write_index, get_conversation_path,
+    read_jsonl_messages, write_message_to_jsonl, prune_empty_conversations
+)
+
+import dama_firebase_auth as dama_fb
+
+router = APIRouter()
+
+@router.get("/conversations")
+async def list_conversations(
+    request: Request,
+    authorization: Annotated[Optional[str], Header()] = None
+):
+    auth = require_api_user(request, authorization)
+    if auth.firebase_uid:
+        try:
+            dama_fb.prune_empty_conversations(auth.firebase_uid)
+            return {"conversations": dama_fb.list_conversations(auth.firebase_uid)}
+        except Exception as e:
+            if not is_firestore_unavailable(e): raise
+            uid = fallback_diy_id_for_firebase_uid(auth.firebase_uid)
+    else:
+        uid = auth.diy_user_id
+
+    prune_empty_conversations(uid)
+    return {"conversations": read_index(uid)}
+
+@router.post("/conversations")
+async def create_conversation(
+    body: ConversationCreate,
+    request: Request,
+    authorization: Annotated[Optional[str], Header()] = None
+):
+    auth = require_api_user(request, authorization)
+    title = body.title or "New chat"
+
+    if auth.firebase_uid:
+        try:
+            return dama_fb.create_conversation(auth.firebase_uid, title)
+        except Exception as e:
+            if not is_firestore_unavailable(e): raise
+            uid = fallback_diy_id_for_firebase_uid(auth.firebase_uid)
+    else:
+        uid = auth.diy_user_id
+
+    cid = str(uuid.uuid4())
+    index = read_index(uid)
+    new_entry = {
+        "id": cid,
+        "title": title,
+        "updated_ts": int(time.time() * 1000)
+    }
+    index.insert(0, new_entry)
+    write_index(uid, index)
+    return new_entry
+
+@router.get("/conversations/{conversation_id}/messages")
+async def get_messages(
+    conversation_id: str,
+    request: Request,
+    authorization: Annotated[Optional[str], Header()] = None
+):
+    auth = require_api_user(request, authorization)
+    if auth.firebase_uid:
+        try:
+            items = dama_fb.get_messages(auth.firebase_uid, conversation_id)
+            return {"conversation_id": conversation_id, "items": items}
+        except Exception as e:
+            if not is_firestore_unavailable(e): raise
+            uid = fallback_diy_id_for_firebase_uid(auth.firebase_uid)
+    else:
+        uid = auth.diy_user_id
+
+    path = get_conversation_path(conversation_id, uid)
+    return {"conversation_id": conversation_id, "items": read_jsonl_messages(path)}
+
+@router.post("/conversations/{conversation_id}/messages")
+async def append_message(
+    conversation_id: str,
+    body: ChatHistoryAppend,
+    request: Request,
+    authorization: Annotated[Optional[str], Header()] = None
+):
+    auth = require_api_user(request, authorization)
+    if auth.firebase_uid:
+        try:
+            dama_fb.append_message(
+                auth.firebase_uid, conversation_id,
+                question=body.question, answer=body.answer,
+                latency_ms=body.latency_ms
+            )
+            return {"ok": True}
+        except Exception as e:
+            if not is_firestore_unavailable(e): raise
+            uid = fallback_diy_id_for_firebase_uid(auth.firebase_uid)
+    else:
+        uid = auth.diy_user_id
+
+    path = get_conversation_path(conversation_id, uid)
+    rec = write_message_to_jsonl(path, body.question, body.answer, body.latency_ms)
+
+    index = read_index(uid)
+    for entry in index:
+        if str(entry["id"]).lower() == str(conversation_id).lower():
+            entry["updated_ts"] = rec["ts"]
+            if entry["title"] == "New chat":
+                entry["title"] = (body.question[:50] + "...") if len(body.question) > 50 else body.question
+            break
+    write_index(uid, index)
+    return {"ok": True}
+
+</file>
+
+<file path="an1_app/routes/items.py">
+from fastapi import APIRouter, Query, HTTPException
+from fastapi.responses import JSONResponse
+from ..models import ItemSummary, ItemDetail
+from ..storage.items import load_items, get_merged_items, find_item_by_suttaid, find_item_by_commentary_id
+from ..utils.strings import preview_text
+
+router = APIRouter()
+
+@router.get("/items")
+async def api_items(q: str = Query(default=""), book: str = Query("all")):
+    items = get_merged_items() if book == "all" else load_items(book)
+    qn = (q or "").strip().lower()
+
+    filtered = []
+    if qn:
+        for i in items:
+            blob = f"{i.suttaid} {i.sutta} {i.commentry} {i.commentary_id}".lower()
+            if qn in blob:
+                filtered.append(i)
+    else:
+        filtered = items
+
+    out = [
+        ItemSummary(
+            suttaid=i.suttaid,
+            title=(i.sutta[:72] + "...") if len(i.sutta) > 72 else i.sutta,
+            has_commentary=bool(i.commentry.strip())
+        )
+        for i in filtered
+    ]
+    return {"items": out}
+
+@router.get("/item/{suttaid}", response_model=ItemDetail)
+async def api_item(suttaid: str):
+    hit = find_item_by_suttaid(suttaid)
+    if hit:
+        return hit
+    raise HTTPException(status_code=404, detail=f"Sutta not found: {suttaid}")
+
+@router.get("/item_by_commentary_id/{commentary_id}", response_model=ItemDetail)
+async def api_item_by_commentary_id(commentary_id: str):
+    hit = find_item_by_commentary_id(commentary_id)
+    if hit:
+        return hit
+    raise HTTPException(status_code=404, detail=f"Commentary not found: {commentary_id}")
+
+</file>
+
+<file path="an1_app/routes/query.py">
+from typing import Annotated, Optional
+from fastapi import APIRouter, Depends, HTTPException, Request, Header
+from ..models import QueryRequest, QueryResponse
+from ..rag import run_rag
+from ..dependencies import get_embed_model
+from ..auth.deps import require_api_user
+
+router = APIRouter()
+
+@router.post("/query", response_model=QueryResponse)
+async def api_query(
+    request: Request,
+    req: QueryRequest,
+    authorization: Annotated[Optional[str], Header()] = None,
+    embed_model = Depends(get_embed_model)
+):
+    # Enforce auth
+    require_api_user(request, authorization)
+
+    try:
+        chunks, answer = await run_rag(req, embed_model)
+        return QueryResponse(chunks=chunks, answer=answer, used_llm=req.use_llm)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+</file>
+
+<file path="an1_app/routes/system.py">
+import os
+from typing import Annotated, Optional
+from fastapi import APIRouter, Request, Header, HTTPException, Query
+from fastapi.responses import JSONResponse, FileResponse
+from ..settings import settings
+from ..auth.deps import require_api_user
+from ..retrievers.chroma import get_collection
+
+# Root imports
+import an1_build_index as an1_build
+import an1_vertex_core as vx
+
+router = APIRouter()
+
+def _collection_count_safe(book: str) -> int:
+    try:
+        col = get_collection(book)
+        return int(col.count()) if col else 0
+    except Exception:
+        return 0
+
+@router.get("/index_status")
+async def api_index_status():
+    if vx.an1_vertex_enabled():
+        try:
+            b = vx.ensure_bundle_loaded(settings.CHROMA_AN1_DIR.parent)
+            rows = vx.bundle_chunk_rows(b)
+            n = len(rows)
+            return {
+                "exists": n > 0,
+                "count": n,
+                "mode": "vertex",
+                "build": settings.BUILD_ID
+            }
+        except Exception as e:
+            return {"exists": False, "mode": "vertex", "error": str(e)}
+
+    c1 = _collection_count_safe("an1")
+    c2 = _collection_count_safe("an2")
+    c3 = _collection_count_safe("an3")
+    return {
+        "exists": bool(c1 > 0 or c2 > 0 or c3 > 0),
+        "count": c1,
+        "an2_count": c2,
+        "an3_count": c3,
+        "mode": "local_chroma",
+        "build": settings.BUILD_ID
+    }
+
+@router.post("/build")
+async def api_build(
+    request: Request,
+    book: str = Query("all"),
+    authorization: Annotated[Optional[str], Header()] = None
+):
+    require_api_user(request, authorization)
+    b = (book or "all").strip().lower()
+
+    try:
+        if vx.an1_vertex_enabled():
+            from an1_build_vertex_bundle import write_vertex_corpus
+            an1_build.build_an2_index()
+            an1_build.build_an3_index()
+            corpus_dir = settings.CHROMA_AN1_DIR.parent / "vertex_corpus"
+            write_vertex_corpus(corpus_dir)
+            vx.invalidate_bundle_cache()
+            return {"ok": True}
+
+        if b == "an3": an1_build.build_an3_index()
+        elif b == "an2": an1_build.build_an2_index()
+        elif b == "an1": an1_build.build_an1_index()
+        else:
+            if settings.AN1_JSON.exists(): an1_build.build_an1_index()
+            if settings.AN2_JSON.exists(): an1_build.build_an2_index()
+            if settings.AN3_JSON.exists(): an1_build.build_an3_index()
+
+        return {"ok": True, "collection_count": _collection_count_safe(b if b != "all" else "an1")}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.get("/assets/gong.mp3", include_in_schema=False)
+def serve_gong_mp3():
+    path = settings.GONG_MP3_PATH
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="gong asset missing")
+    media_type = "audio/mpeg" if str(path).endswith(".mp3") else "audio/wav"
+    return FileResponse(path, media_type=media_type, filename="gong.mp3")
+
+</file>
+
+<file path="an1_app/settings.py">
+import os
+from pathlib import Path
+from pydantic_settings import BaseSettings
+
+# Base directory for the 'lang' server
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+class Settings(BaseSettings):
+    # App Info
+    APP_NAME: str = "damachat-lang"
+    BUILD_ID: str = "2026-05-15-lang-ecosystem-alpha"
+
+    # Environment & Provider
+    DAMA_RUNTIME: str = os.environ.get("DAMA_RUNTIME", "local").lower()
+    DAMA_LLM: str = os.environ.get("DAMA_LLM", "ollama").lower()
+
+    # Paths (Looking at project root for data by default)
+    DATA_DIR: Path = Path(os.environ.get("DAMA_DATA_DIR", BASE_DIR)).resolve()
+
+    # Sutta Storage Paths
+    AN1_JSON: Path = DATA_DIR / "an1.json"
+    AN2_JSON: Path = DATA_DIR / "an2.json"
+    AN3_JSON: Path = DATA_DIR / "an3.json"
+
+    # Vector DB Config
+    CHROMA_AN1_DIR: Path = DATA_DIR / "rag_index_an1"
+    CHROMA_AN2_DIR: Path = DATA_DIR / "rag_index_an2"
+    CHROMA_AN3_DIR: Path = DATA_DIR / "rag_index_an3"
+
+    CHROMA_COLLECTIONS: dict = {
+        "an1": "an1_sutta",
+        "an2": "an2_sutta",
+        "an3": "an3_sutta",
+    }
+
+    MAX_COSINE_DISTANCE: float = 0.8
+
+    # Ollama Config
+    OLLAMA_BASE_URL: str = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
+    OLLAMA_MODEL: str = os.environ.get("OLLAMA_MODEL", "mistral:instruct")
+
+    # Vertex Config
+    GOOGLE_CLOUD_PROJECT: str = os.environ.get("GOOGLE_CLOUD_PROJECT", "")
+    GOOGLE_CLOUD_REGION: str = os.environ.get("GOOGLE_CLOUD_REGION", "us-central1")
+
+    # Conversation History
+    CONVERSATIONS_DIR: Path = DATA_DIR / "global_chat_history"
+
+    # Gong Asset
+    @property
+    def GONG_MP3_PATH(self) -> Path:
+        env_gong = os.environ.get("DAMA_GONG_MP3", "").strip()
+        if env_gong:
+            return Path(env_gong).expanduser().resolve()
+        default_mp3 = BASE_DIR / "freesound_community-gong-79191.mp3"
+        if default_mp3.is_file():
+            return default_mp3
+        return BASE_DIR / "temp_gong.wav"
+
+    class Config:
+        env_file = ".env"
+        extra = "allow"
+
+settings = Settings()
+
+</file>
+
+<file path="an1_app/storage/__init__.py">
+
+</file>
+
+<file path="an1_app/storage/conversations.py">
+import json
+import os
+import time
+import uuid
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+from ..settings import settings
+
+def get_user_storage_dir(user_id: Optional[int]) -> Path:
+    if user_id is None:
+        path = settings.CONVERSATIONS_DIR
+    else:
+        path = settings.CONVERSATIONS_DIR / "users" / str(user_id)
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+def get_conversation_path(conversation_id: str, user_id: Optional[int]) -> Path:
+    cid = str(conversation_id).strip().lower()
+    base = get_user_storage_dir(user_id)
+    return (base / f"{cid}.jsonl").resolve()
+
+def read_jsonl_messages(path: Path) -> List[Dict[str, Any]]:
+    messages = []
+    if not path.is_file():
+        return messages
+    try:
+        with path.open("r", encoding="utf-8", errors="replace") as f:
+            for line in f:
+                line = line.strip()
+                if not line: continue
+                try:
+                    messages.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+    except Exception:
+        pass
+    return messages
+
+def write_message_to_jsonl(path: Path, q: str, a: str, latency_ms: int):
+    rec = {
+        "ts": int(time.time() * 1000),
+        "q": q,
+        "a": a,
+        "latency_ms": latency_ms
+    }
+    with path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    return rec
+
+def read_index(user_id: Optional[int]) -> List[Dict[str, Any]]:
+    path = get_user_storage_dir(user_id) / "conversations_index.json"
+    if not path.is_file():
+        return []
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+def write_index(user_id: Optional[int], index: List[Dict[str, Any]]) -> None:
+    """Write conversations index to disk."""
+    path = get_user_storage_dir(user_id) / "conversations_index.json"
+
+    # Create parent directory if it doesn't exist
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    try:
+        with path.open("w", encoding="utf-8") as f:
+            json.dump(index, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        # Log error but don't crash - this is non-critical for chat functionality
+        from ..utils.debug import dbg
+        dbg("H1", "storage/conversations.py:write_index",
+            f"Failed to write index: {e}", {"user_id": user_id, "path": str(path)})
+
+def prune_empty_conversations(user_id: Optional[int] = None):
+    """Remove conversation files and index entries that have no Q&A content."""
+    base = get_user_storage_dir(user_id)
+    index = read_index(user_id)
+    new_index = []
+
+    for entry in index:
+        cid = entry.get("id")
+        path = get_conversation_path(cid, user_id)
+        if path.is_file() and os.path.getsize(path) > 0:
+            new_index.append(entry)
+        elif path.is_file():
+            try:
+                path.unlink()
+            except OSError:
+                pass
+
+    if len(new_index) != len(index):
+        write_index(user_id, new_index)
+
+</file>
+
+<file path="an1_app/storage/items.py">
+import json
+import re
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set
+from ..settings import settings
+from ..models import ItemDetail
+from ..utils.strings import normalize_suttaid_an1, normalize_suttaid_an2, normalize_commentary_id
+from ..utils.debug import dbg
+
+# We'll use a local cache for items to avoid repeated disk reads
+_items_cache: Dict[str, List[ItemDetail]] = {}
+
+def load_items(book: str = "an1") -> List[ItemDetail]:
+    global _items_cache
+    b = book.strip().lower()
+    if b not in ("an1", "an2", "an3"):
+        b = "an1"
+
+    if b in _items_cache:
+        return _items_cache[b]
+
+    path_map = {
+        "an1": settings.AN1_JSON,
+        "an2": settings.AN2_JSON,
+        "an3": settings.AN3_JSON
+    }
+    path = path_map[b]
+
+    if not path.exists():
+        dbg("H1", "storage/items.py:load_items", "JSON missing", {"book": b, "path": str(path)})
+        return []
+
+    try:
+        raw = path.read_text(encoding="utf-8", errors="ignore")
+        # For now, we'll assume a clean parse or reuse the lenient logic if needed.
+        # Importing from an1_build_index for the complex parser if available.
+        from .parsers import parse_json_lenient, extract_records_fallback
+        try:
+            data = parse_json_lenient(raw)
+        except Exception:
+            data = extract_records_fallback(raw)
+    except Exception as e:
+        dbg("H1", "storage/items.py:load_items", "Load failed", {"book": b, "error": str(e)})
+        return []
+
+    items: List[ItemDetail] = []
+    if isinstance(data, list):
+        for obj in data:
+            if not isinstance(obj, dict): continue
+
+            if b in ("an2", "an3"):
+                sid = normalize_suttaid_an2(obj.get("sutta_id") or obj.get("suttaid"))
+            else:
+                sid = normalize_suttaid_an1(obj.get("suttaid"))
+
+            sutta = str(obj.get("sutta") or "").strip()
+            if not sid or not sutta: continue
+
+            comm = str(obj.get("commentary") or obj.get("commentry") or "").strip()
+            cid = normalize_commentary_id(obj.get("commentary_id") or "")
+            if not cid and sid:
+                cid = normalize_commentary_id("c" + sid)
+
+            items.append(ItemDetail(
+                suttaid=sid,
+                sutta=sutta,
+                commentry=comm,
+                commentary_id=cid,
+                sc_id=str(obj.get("sc_id") or "").strip(),
+                sc_url=str(obj.get("sc_url") or "").strip(),
+                sc_sutta=str(obj.get("sc_sutta") or "").strip(),
+                aud_file=str(obj.get("aud_file") or "").strip(),
+                aud_start_s=float(obj.get("aud_start_s") or 0.0),
+                aud_end_s=float(obj.get("aud_end_s") or 0.0),
+                chain=obj.get("chain") if isinstance(obj.get("chain"), dict) else None
+            ))
+
+    _items_cache[b] = items
+    return items
+
+def get_merged_items() -> List[ItemDetail]:
+    seen: Set[str] = set()
+    out: List[ItemDetail] = []
+    for b in ("an1", "an2", "an3"):
+        for it in load_items(b):
+            if it.suttaid not in seen:
+                out.append(it)
+                seen.add(it.suttaid)
+    return out
+
+def find_item_by_suttaid(suttaid: str) -> Optional[ItemDetail]:
+    want1 = normalize_suttaid_an1(suttaid)
+    want2 = normalize_suttaid_an2(suttaid)
+    for it in get_merged_items():
+        if it.suttaid == want1 or it.suttaid == want2:
+            return it
+    return None
+
+def find_item_by_commentary_id(commentary_id: str) -> Optional[ItemDetail]:
+    want = normalize_commentary_id(commentary_id)
+    for it in get_merged_items():
+        if it.commentary_id == want:
+            return it
+    return None
+
+</file>
+
+<file path="an1_app/storage/parsers.py">
+import json
+import re
+from typing import Any, List, Dict
+
+def parse_json_lenient(raw: str) -> Any:
+    """Lenient JSON parser that handles common issues in the sutta exports."""
+    try:
+        return json.loads(raw)
+    except Exception:
+        pass
+
+    s = raw.lstrip("\ufeff")
+    # Remove non-printable control characters
+    s = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", s)
+
+    # Common comma fixes for trailing commas or missing ones between objects
+    s = re.sub(r'("sutta"\s*:\s*"(?:[^"\\\\]|\\\\.)*")(\s*\n\s*"commentry"\s*:)', r"\1,\2", s)
+    s = re.sub(r'("sutta"\s*:\s*"(?:[^"\\\\]|\\\\.)*")(\s*\n\s*"commentary_id"\s*:)', r"\1,\2", s)
+    s = re.sub(r'("commentary_id"\s*:\s*"(?:[^"\\\\]|\\\\.)*")(\s*\n\s*"commentary"\s*:)', r"\1,\2", s)
+    s = re.sub(r'("sutta"\s*:\s*"(?:[^"\\\\]|\\\\.)*")(\s*\n\s*"commentary"\s*:)', r"\1,\2", s)
+    s = re.sub(r",(\s*[}\]])", r"\1", s)
+
+    return json.loads(s)
+
+def extract_records_fallback(raw: str) -> List[Dict[str, Any]]:
+    """Manual regex-based extraction for severely malformed JSON files."""
+    records: List[Dict[str, Any]] = []
+    cur: Dict[str, Any] = {}
+    mode = None
+
+    def flush():
+        nonlocal cur, mode
+        sid = str(cur.get("suttaid") or "").strip()
+        sutta = str(cur.get("sutta") or "").strip()
+        comm = str(cur.get("commentary") or cur.get("commentry") or "").strip()
+        if sid and (sutta or comm):
+            records.append({
+                "suttaid": sid,
+                "sutta": sutta,
+                "commentary": comm,
+                "commentary_id": cur.get("commentary_id", "").strip(),
+                "sc_id": cur.get("sc_id", "").strip(),
+                "sc_url": cur.get("sc_url", "").strip(),
+                "aud_file": cur.get("aud_file", "").strip(),
+                "aud_start_s": cur.get("aud_start_s", ""),
+                "aud_end_s": cur.get("aud_end_s", ""),
+                "chain": cur.get("chain")
+            })
+        cur = {}
+        mode = None
+
+    def unquote(s: str) -> str:
+        s = (s or "").strip().rstrip(",")
+        if s.startswith('"') and s.endswith('"') and len(s) >= 2:
+            return s[1:-1]
+        return s
+
+    for line in (raw or "").splitlines():
+        ln = line.strip()
+        if not ln: continue
+
+        if '"suttaid"' in ln or '"sutta_id"' in ln:
+            flush()
+            m = re.search(r'"sutta_?id"\s*:\s*"([^"]+)"', ln)
+            if m: cur["suttaid"] = m.group(1)
+            continue
+
+        if '"sutta"' in ln:
+            m = re.search(r'"sutta"\s*:\s*"(.*)"\s*,?\s*$', ln)
+            if m:
+                cur["sutta"] = m.group(1)
+                mode = "sutta"
+            continue
+
+        if '"commentary"' in ln or '"commentry"' in ln:
+            m = re.search(r'"commentary?"\s*:\s*"(.*)"\s*,?\s*$', ln)
+            if m:
+                cur["commentary"] = m.group(1)
+                mode = "commentary"
+            continue
+
+        if mode == "sutta":
+            cur["sutta"] = (cur.get("sutta") or "") + "\n" + unquote(ln)
+        elif mode == "commentary":
+            cur["commentary"] = (cur.get("commentary") or "") + "\n" + unquote(ln)
+
+    flush()
+    return records
+
+</file>
+
+<file path="an1_app/utils/__init__.py">
+
+</file>
+
+<file path="an1_app/utils/citations.py">
+import re
+from typing import List, Set, Tuple
+from ..models import Chunk
+from .strings import normalize_suttaid_an1, normalize_commentary_id
+
+CITE_RE = re.compile(r"\b(cAN|AN)\s*\d+(?:\.\d+)*\b", re.I)
+
+def norm_an_ref(raw: str) -> str:
+    m = re.search(r"(\d+(?:\.\d+)*)", str(raw or ""))
+    return f"AN {m.group(1)}" if m else ""
+
+def norm_can_ref(raw: str, fallback_suttaid: str = "") -> str:
+    s = str(raw or "").strip()
+    m = re.search(r"(\d+(?:\.\d+)*)", s)
+    if not m and fallback_suttaid:
+        m = re.search(r"(\d+(?:\.\d+)*)", str(fallback_suttaid))
+    return f"cAN {m.group(1)}" if m else ""
+
+def get_allowlists_from_chunks(chunks: List[Chunk]) -> Tuple[Set[str], Set[str]]:
+    """Determine which citations are grounded in the retrieved context."""
+    allowed_an: Set[str] = set()
+    allowed_can: Set[str] = set()
+    for c in chunks:
+        k = (c.kind or "").strip().lower()
+        if k == "sutta":
+            r = norm_an_ref(c.suttaid)
+            if r: allowed_an.add(r)
+        elif k == "commentary":
+            r = norm_can_ref(c.commentary_id, fallback_suttaid=c.suttaid)
+            if r: allowed_can.add(r)
+    return allowed_an, allowed_can
+
+def get_illegal_citations(answer: str, allowed_an: Set[str], allowed_can: Set[str]) -> List[str]:
+    """Find citations in the LLM answer that aren't in the allowlist."""
+    bad: List[str] = []
+    for m in CITE_RE.finditer(str(answer or "")):
+        raw = m.group(0)
+        if raw.lower().startswith("can"):
+            ref = norm_can_ref(raw)
+            if ref and ref not in allowed_can:
+                bad.append(ref)
+        else:
+            ref = norm_an_ref(raw)
+            if ref and ref not in allowed_an:
+                bad.append(ref)
+    return list(dict.fromkeys(bad))
+
+</file>
+
+<file path="an1_app/utils/debug.py">
+import json
+import time
+from pathlib import Path
+from typing import Any, Dict, Optional
+from ..settings import settings
+
+DEBUG_LOG_PATH = settings.DATA_DIR / "debug-655121.log"
+
+def dbg(hypothesis_id: str, location: str, message: str, data: Optional[Dict[str, Any]] = None, run_id: str = "lang-v2") -> None:
+    """Generic debug logging to NDJSON."""
+    try:
+        payload = {
+            "sessionId": "655121",
+            "runId": run_id,
+            "hypothesisId": hypothesis_id,
+            "location": location,
+            "message": message,
+            "data": data or {},
+            "timestamp": int(time.time() * 1000),
+        }
+        with DEBUG_LOG_PATH.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(payload, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+def dbg721082(hypothesis_id: str, location: str, message: str, data: Optional[Dict[str, Any]] = None, run_id: str = "lang-v2") -> None:
+    """Session-specific debug logging (no secrets)."""
+    try:
+        payload = {
+            "sessionId": "721082",
+            "runId": run_id,
+            "hypothesisId": hypothesis_id,
+            "location": location,
+            "message": message,
+            "data": data or {},
+            "timestamp": int(time.time() * 1000),
+        }
+        p = settings.DATA_DIR / ".cursor" / "debug-721082.log"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(payload, ensure_ascii=False) + "\n")
+    except Exception:
+        pass
+
+</file>
+
+<file path="an1_app/utils/processing.py">
+import re
+import hashlib
+from typing import List, Set, Tuple
+from ..models import Chunk
+
+def get_chunk_key(c: Chunk) -> tuple:
+    """Stable key for deduplication based on ID, kind and content hash."""
+    h = hashlib.md5(c.text.encode()).hexdigest()
+    return (c.suttaid, c.kind, h)
+
+def dedupe_chunks(chunks: List[Chunk]) -> List[Chunk]:
+    seen = set()
+    out = []
+    for c in chunks:
+        key = get_chunk_key(c)
+        if key not in seen:
+            seen.add(key)
+            out.append(c)
+    return out
+
+def inject_pair_both_ways(top: List[Chunk], pool: List[Chunk], cap: int = 14) -> List[Chunk]:
+    """
+    If we have a sutta, pull its commentary (and vice versa) from the candidate pool.
+    This is essential for the 'Lang' ecosystem to provide complete context.
+    """
+    merged = dedupe_chunks(list(top))
+
+    # Two passes to capture cross-references if they exist
+    for _ in range(2):
+        sids = {c.suttaid for c in merged if c.suttaid}
+        # Build lookup for what we already have
+        have = {(c.suttaid, (c.kind or "").lower()) for c in merged if c.suttaid}
+
+        for sid in sids:
+            for kind_need in ("commentary", "sutta"):
+                if (sid, kind_need) in have: continue
+
+                # Look for the missing half in the wider pool
+                for c in pool:
+                    if c.suttaid == sid and (c.kind or "").lower() == kind_need:
+                        merged.append(c)
+                        # Mark as added so we don't try to add it again in this pass
+                        have.add((sid, kind_need))
+                        break
+        merged = dedupe_chunks(merged)
+
+    return merged[:cap]
+
+def extract_body_from_chunk(text: str, kind: str) -> str:
+    """Removes the 'SUTTA:' or 'TEACHER COMMENTARY:' headers for cleaner LLM context."""
+    t = str(text or "")
+    k = str(kind or "").strip().lower()
+    if k == "commentary":
+        for head in ["TEACHER COMMENTARY:\n", "TEACHER COMMENTARY:"]:
+            if head in t:
+                return t.split(head, 1)[1].strip()
+    else:
+        for head in ["SUTTA:\n", "SUTTA:"]:
+            if head in t:
+                return t.split(head, 1)[1].strip()
+    return t.strip()
+
+def vertex_quota_pick(sorted_chunks: List[Chunk], k: int) -> List[Chunk]:
+    """
+    Ensures a fair representation of results across different books (an1/an2/an3).
+    Useful when 'all' is searched to prevent one book from dominating.
+    """
+    if k <= 0 or not sorted_chunks:
+        return []
+
+    # Map chunks to books
+    books_present = sorted(
+        {c.book for c in sorted_chunks if c.book in ("an1", "an2", "an3")}
+    )
+    if not books_present:
+        return sorted_chunks[:k]
+
+    n = len(books_present)
+    base, rem = divmod(k, n)
+    quota = {b: base for b in books_present}
+    for i in range(rem):
+        quota[books_present[i]] += 1
+
+    picked = []
+    seen = set()
+
+    # First pass: try to fill quotas from the best-scored results
+    for c in sorted_chunks:
+        if len(picked) >= k: break
+        b = c.book if c.book in quota else books_present[0]
+        key = get_chunk_key(c)
+        if key in seen: continue
+
+        if quota.get(b, 0) > 0:
+            picked.append(c)
+            seen.add(key)
+            quota[b] -= 1
+
+    # Second pass: fill any remaining slots from the top scores (ignoring quota)
+    if len(picked) < k:
+        for c in sorted_chunks:
+            if len(picked) >= k: break
+            key = get_chunk_key(c)
+            if key not in seen:
+                picked.append(c)
+                seen.add(key)
+
+    return picked[:k]
+
+</file>
+
+<file path="an1_app/utils/strings.py">
+import re
+from typing import Any, List, Set
+
+STOPWORDS = frozenset(
+    "a an and are as at be but by do for from get got has have he her him his how "
+    "if in into is it its just me my no nor not now of on or our out own she so "
+    "some than that the their them then there these they this those through to too "
+    "very was we were what when where which who will with would you your".split()
+)
+
+CHAT_SUBSTANTIVE_HINT = re.compile(
+    r"\b(?:"
+    r"what|why|when|where|who|whom|which|"
+    r"how\s+(?:do|does|did|can|could|should|would|is|are|was|were|many|much|long|far|often|come|work)"
+    r"|explain|meaning|define|sutta|suttas|dhamma|buddha|"
+    r"noble|eightfold|path|meditation|jhana|karma|rebirth|nibbana|nirvana|teach|teaching|"
+    r"compare|difference|according|chapter|verse|quote|paraphrase|discourse|canon"
+    r"|an\d+\s*\.|c?an\s*\d"
+    r")\b",
+    re.I,
+)
+
+CHAT_GREETING_PHRASES = frozenset(
+    {
+        "hi", "hello", "hey", "yo", "sup", "howdy", "greetings", "hi there", "hey there",
+        "hello there", "good morning", "good afternoon", "good evening", "good day",
+        "thanks", "thank you", "thankyou", "thx", "ty", "ok", "okay", "ok thanks",
+        "okay thanks", "thanks a lot", "thank you so much", "tysm", "bye", "goodbye",
+        "see you", "cya", "later", "whats up", "what's up", "wassup", "how are you",
+        "how are u", "how r u", "nice to meet you", "morning", "evening", "afternoon",
+    }
+)
+
+def normalize_suttaid_an1(raw: Any) -> str:
+    """Canonical form: 'AN 1.5.8'"""
+    s = str(raw or "").strip()
+    if not s:
+        return ""
+    s = re.sub(r"^AN\s*", "AN ", s, flags=re.I).strip()
+    if s.upper().startswith("AN ") and len(s) > 3:
+        return "AN " + s[3:].strip()
+    if re.match(r"^\d", s):
+        return "AN " + s
+    return s
+
+def normalize_suttaid_an2(raw: Any) -> str:
+    """Canonical form: 'AN 2.1.2'"""
+    s = str(raw or "").strip()
+    if not s:
+        return ""
+    if re.match(r"^AN\s+", s, flags=re.I):
+        tail = re.sub(r"^AN\s+", "", s, flags=re.I).strip()
+        return ("AN " + tail) if tail else ""
+    return "AN " + s
+
+def normalize_commentary_id(raw: Any) -> str:
+    """Canonical form: 'cAN 1.5.8'"""
+    s = str(raw or "").strip()
+    if not s:
+        return ""
+    s = re.sub(r"^c\s*an\s*", "cAN ", s, flags=re.I).strip()
+    if s.lower().startswith("can") and not s.startswith("cAN "):
+        s = "cAN " + s[3:].strip()
+    return s
+
+def preview_text(text: str, limit: int = 1600) -> str:
+    s = (text or "").strip()
+    if not s:
+        return ""
+    if len(s) <= limit:
+        return s
+    return s[:limit].rstrip() + "…"
+
+def tokenize_query(q: str, stopwords: Set[str] = STOPWORDS) -> List[str]:
+    tokens = [
+        t for t in re.findall(r"[a-zA-Z0-9']+", (q or "").lower())
+        if len(t) >= 3 and t not in stopwords
+    ]
+    return tokens[:12]
+
+def normalize_chat_probe(q: str) -> str:
+    t = (q or "").strip().lower()
+    t = re.sub(r"[!?.]+$", "", t)
+    t = re.sub(r"\s+", " ", t)
+    return t
+
+def is_chat_only_message(question: str) -> bool:
+    q = (question or "").strip()
+    if not q or len(q) > 140:
+        return False
+    if re.search(r"\d", q):
+        return False
+    low = q.lower()
+    if "?" in q and not re.search(r"how\s+are\s+you", low):
+        return False
+    if CHAT_SUBSTANTIVE_HINT.search(low):
+        return False
+    norm = normalize_chat_probe(q)
+    if norm in CHAT_GREETING_PHRASES:
+        return True
+    if len(norm) <= 10:
+        tokens = re.findall(r"[a-z']+", norm)
+        if not tokens:
+            return False
+        small = frozenset(
+            {"hi", "hey", "hello", "yo", "sup", "there", "you", "thanks", "thank", "thx", "ty", "ok", "okay", "yes", "no", "hm", "hmm", "cool", "nice", "great", "good", "well", "morning", "afternoon", "evening", "day", "bye", "welcome", "back", "again", "a", "the", "to", "so", "very", "just", "im", "i", "am", "are", "is", "it", "me", "my", "we"}
+        )
+        if len(tokens) <= 5 and all(t in small for t in tokens):
+            return True
+    return False
+
+</file>
+
+</files>
+</repogrok>

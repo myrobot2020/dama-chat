@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780132207795",
+  "name": "an1_app.rag.run_rag",
+  "query": "Why does a monk's wish to be free from asavas often fail if they don't apply themselves to practice?",
+  "start_time": 1780132207.7957366,
+  "status": "success",
+  "end_time": 1780132321.9815793,
+  "duration_ms": 114185.84275245667,
+  "chunks_count": 11,
+  "answer_length": 759,
+  "answer_preview": "The provided excerpts suggest that a monk's wish to be free from asavas often fails if they don't apply themselves to practice because the 37 bodhi pakiya dharmas (AN 7.7.67) are necessary for the des"
+}

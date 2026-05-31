@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780139602811",
+  "name": "an1_app.rag.run_rag",
+  "query": "what does buddha say about hens?",
+  "start_time": 1780139602.8118453,
+  "status": "success",
+  "end_time": 1780139705.8694816,
+  "duration_ms": 103057.63626098633,
+  "chunks_count": 14,
+  "answer_length": 687,
+  "answer_preview": "The Buddha teaches that if a person does not make an effort to develop certain mental states (the 37 bodhi pakiya dharmas), his heart will not be freed from the asavas and attachment, even if he wishe"
+}

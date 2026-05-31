@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780252980760",
+  "name": "an1_app.rag.run_rag",
+  "query": "What seven qualities does Sariputta reflect on that a monk should respect and rely upon?",
+  "start_time": 1780252980.7601485,
+  "status": "success",
+  "end_time": 1780253026.7926404,
+  "duration_ms": 46032.49192237854,
+  "chunks_count": 1,
+  "answer_length": 450,
+  "answer_preview": "1. The monk should respect and rely upon the teacher (AN 7.7.66).\n2. The monk should respect and revere the Dhamma (AN 7.7.66).\n3. The monk should respect and revere the Sangha (AN 7.7.66).\n4. The mon"
+}

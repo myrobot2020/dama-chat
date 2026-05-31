@@ -14,6 +14,7 @@ import dama_diy_auth as dama_diy
 import dama_firebase_auth as dama_fb
 
 CHAT_EMBED_NAME = "chat_embed.html"
+MOBILE_EMBED_NAME = "mobile_chat_embed.html"
 _HEAD_MARKER = "<!-- __FIREBASE_HEAD_INJECT__ -->"
 
 
@@ -342,9 +343,11 @@ def _diy_required() -> None:
 
 def register_auth_ui_routes(app: FastAPI, base_dir: Path) -> None:
     chat_embed = base_dir / CHAT_EMBED_NAME
+    mobile_embed = base_dir / MOBILE_EMBED_NAME
 
     def render_chat_html() -> str:
-        raw = chat_embed.read_text(encoding="utf-8")
+        chosen = mobile_embed if mobile_embed.is_file() else chat_embed
+        raw = chosen.read_text(encoding="utf-8")
         return _inject_chat_head(raw)
 
     def chat_response() -> HTMLResponse:

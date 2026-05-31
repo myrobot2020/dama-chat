@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780139971628",
+  "name": "an1_app.rag.run_rag",
+  "query": "hens",
+  "start_time": 1780139971.6282432,
+  "status": "success",
+  "end_time": 1780140038.5380194,
+  "duration_ms": 66909.77621078491,
+  "chunks_count": 11,
+  "answer_length": 435,
+  "answer_preview": "The Sutta (AN 5.25.250) mentions that a monk without morals and failing in morals may suffer loss of wealth due to neglect (first disadvantage). A second disadvantage is the spread of an evil rumor ab"
+}

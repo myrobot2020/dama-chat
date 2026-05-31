@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 from ..settings import settings
 from ..models import ItemDetail
-from ..utils.strings import normalize_suttaid_an1, normalize_suttaid_an2, normalize_commentary_id
+from ..utils.strings import normalize_suttaid_an1, normalize_suttaid_an2, normalize_commentary_id, construct_sc_url
 from ..utils.debug import dbg
 
 # We'll use a local cache for items to avoid repeated disk reads
@@ -34,11 +34,11 @@ def load_items(book: str = "an1") -> List[ItemDetail]:
         raw = path.read_text(encoding="utf-8", errors="ignore")
         # For now, we'll assume a clean parse or reuse the lenient logic if needed.
         # Importing from an1_build_index for the complex parser if available.
-        from an1_build_index import _parse_json_lenient, _extract_records_fallback
+        from .parsers import parse_json_lenient, extract_records_fallback
         try:
-            data = _parse_json_lenient(raw)
+            data = parse_json_lenient(raw)
         except Exception:
-            data = _extract_records_fallback(raw)
+            data = extract_records_fallback(raw)
     except Exception as e:
         dbg("H1", "storage/items.py:load_items", "Load failed", {"book": b, "error": str(e)})
         return []
@@ -61,18 +61,31 @@ def load_items(book: str = "an1") -> List[ItemDetail]:
             if not cid and sid:
                 cid = normalize_commentary_id("c" + sid)
 
+            sc_id = str(obj.get("sc_id") or "").strip()
+            if not sc_id:
+                sc_id = sid.lower().replace(" ", "")
+                if sc_id.startswith("an") and len(sc_id) > 2:
+                    pass
+                else:
+                    sc_id = "an" + sc_id
+
+            sc_url = str(obj.get("sc_url") or "").strip()
+            if not sc_url:
+                sc_url = "No link available"
+
             items.append(ItemDetail(
                 suttaid=sid,
                 sutta=sutta,
                 commentry=comm,
                 commentary_id=cid,
-                sc_id=str(obj.get("sc_id") or "").strip(),
-                sc_url=str(obj.get("sc_url") or "").strip(),
+                sc_id=sc_id,
+                sc_url=sc_url,
                 sc_sutta=str(obj.get("sc_sutta") or "").strip(),
                 aud_file=str(obj.get("aud_file") or "").strip(),
                 aud_start_s=float(obj.get("aud_start_s") or 0.0),
                 aud_end_s=float(obj.get("aud_end_s") or 0.0),
-                chain=obj.get("chain") if isinstance(obj.get("chain"), dict) else None
+                chain=obj.get("chain") if isinstance(obj.get("chain"), dict) else None,
+                sutta_name=str(obj.get("sutta_name") or obj.get("sutta_name_en") or "").strip()
             ))
 
     _items_cache[b] = items
@@ -93,5 +106,12 @@ def find_item_by_suttaid(suttaid: str) -> Optional[ItemDetail]:
     want2 = normalize_suttaid_an2(suttaid)
     for it in get_merged_items():
         if it.suttaid == want1 or it.suttaid == want2:
+            return it
+    return None
+
+def find_item_by_commentary_id(commentary_id: str) -> Optional[ItemDetail]:
+    want = normalize_commentary_id(commentary_id)
+    for it in get_merged_items():
+        if it.commentary_id == want:
             return it
     return None

@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780141436924",
+  "name": "an1_app.rag.run_rag",
+  "query": "Besides expulsion and foul offense, what other three consequences does AN 5.22.111 (typo in source but given as AN 5.22.211) list for abusing an Aryan, and why does the commentary warn about difficulty in recognizing an Aryan?",
+  "start_time": 1780141436.9242043,
+  "status": "success",
+  "end_time": 1780141581.9267914,
+  "duration_ms": 145002.58708000183,
+  "chunks_count": 8,
+  "answer_length": 1348,
+  "answer_preview": "In AN 5.22.211, the sutta lists five consequences for abusing an Aryan: expulsion, a definite hindrance, committing a foul offense, being stricken by a grievous disease or illness, and dying muddled i"
+}

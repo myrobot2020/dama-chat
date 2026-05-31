@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780248870239",
+  "name": "an1_app.rag.run_rag",
+  "query": "What did the Buddha tell the ascetic Vappa about the waning of ignorance and the flow of asavas?",
+  "start_time": 1780248870.2396307,
+  "status": "success",
+  "end_time": 1780248885.9742875,
+  "duration_ms": 15734.656810760498,
+  "chunks_count": 1,
+  "answer_length": 311,
+  "answer_preview": "LLM error: HTTPConnectionPool(host='localhost', port=11434): Max retries exceeded with url: /api/chat (Caused by NewConnectionError(\"HTTPConnection(host='localhost', port=11434): Failed to establish a"
+}

@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780252540028",
+  "name": "an1_app.rag.run_rag",
+  "query": "What did the Buddha explain to the ascetic Vappa regarding the waning of ignorance and the flow of painful asavas?",
+  "start_time": 1780252540.028744,
+  "status": "success",
+  "end_time": 1780252569.0211291,
+  "duration_ms": 28992.385149002075,
+  "chunks_count": 1,
+  "answer_length": 211,
+  "answer_preview": "The Buddha explained to the ascetic Vappa that there may be a previously done evil deed whose fruit has not yet ripened, which could cause painful asavas to flow in upon the man at some future time (A"
+}

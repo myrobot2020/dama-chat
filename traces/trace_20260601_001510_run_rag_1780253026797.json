@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780253026797",
+  "name": "an1_app.rag.run_rag",
+  "query": "What does the Buddha explain to Vappa about the stopping of actions that cause pain and how it prevents new asavas?",
+  "start_time": 1780253026.7975209,
+  "status": "success",
+  "end_time": 1780253110.1480498,
+  "duration_ms": 83350.5289554596,
+  "chunks_count": 1,
+  "answer_length": 644,
+  "answer_preview": "The Buddha explains to Vappa that stopping actions that cause pain prevents new asavas. In the case of one who abstains from bodily activities causing vexation and distress, those asavas causing pain "
+}

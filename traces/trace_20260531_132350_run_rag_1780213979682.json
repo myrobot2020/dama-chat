@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780213979682",
+  "name": "an1_app.rag.run_rag",
+  "query": "How does failing in morals lead to a loss of wealth and a bad reputation in AN 5.22.213?",
+  "start_time": 1780213979.6828442,
+  "status": "success",
+  "end_time": 1780214029.9879634,
+  "duration_ms": 50305.11927604675,
+  "chunks_count": 3,
+  "answer_length": 513,
+  "answer_preview": "1. An unethical person loses great wealth on account of negligence (AN 5.22.213).\n2. An unethical person gets a bad reputation (AN 5.22.213).\n3. An unethical person enters any kind of assembly timid a"
+}

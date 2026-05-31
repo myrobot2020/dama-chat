@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780254952870",
+  "name": "an1_app.rag.run_rag",
+  "query": "What did the Buddha tell the ascetic Vappa about the waning of ignorance and the flow of asavas?",
+  "start_time": 1780254952.8704805,
+  "status": "success",
+  "end_time": 1780254966.947734,
+  "duration_ms": 14077.253580093384,
+  "chunks_count": 1,
+  "answer_length": 212,
+  "answer_preview": "The Buddha told the ascetic Vappa that there may be a previously done evil deed whose fruit has not yet ripened, owing to which the asavas causing pain would flow in upon the man at some future time ("
+}

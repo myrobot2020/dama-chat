@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780201936332",
+  "name": "an1_app.rag.run_rag",
+  "query": "How can a resident monk be of great service to their fellow residents?",
+  "start_time": 1780201936.33233,
+  "status": "success",
+  "end_time": 1780202007.973443,
+  "duration_ms": 71641.11304283142,
+  "chunks_count": 8,
+  "answer_length": 911,
+  "answer_preview": "A resident monk can be of great service to their fellow residents by following five key qualities as mentioned in the sutta (AN 5.24.234). First, they should be virtuous and learned in the Dhamma Vina"
+}

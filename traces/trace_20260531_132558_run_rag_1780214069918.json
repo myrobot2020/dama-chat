@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780214069918",
+  "name": "an1_app.rag.run_rag",
+  "query": "Explain the five drawbacks of being devoted to a single monk, detailing the role of commentary cAN 5.25.250.",
+  "start_time": 1780214069.9182458,
+  "status": "success",
+  "end_time": 1780214158.9259243,
+  "duration_ms": 89007.67850875854,
+  "chunks_count": 3,
+  "answer_length": 1054,
+  "answer_preview": "1. If a person becomes very devoted to a single monk and that monk falls into an error such that the sangha suspends him, the devotee will think the sangha has suspended someone dear and lovely to the"
+}

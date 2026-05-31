@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780252745715",
+  "name": "an1_app.rag.run_rag",
+  "query": "Explain the five drawbacks of being devoted to a single monk, detailing the role of the teacher's commentary.",
+  "start_time": 1780252745.7157707,
+  "status": "success",
+  "end_time": 1780252822.3205302,
+  "duration_ms": 76604.75945472717,
+  "chunks_count": 1,
+  "answer_length": 717,
+  "answer_preview": "1. Devotion to a single monk may lead to hero worship, which can become a personality cult (cAN 5.25.250).\n2. Over-devotion to one monk might cause the devotee to lose respect for other monks if the o"
+}

@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780252012021",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the five forms of stinginess and which one does the Buddha call the meanest?",
+  "start_time": 1780252012.021678,
+  "status": "success",
+  "end_time": 1780252035.2721946,
+  "duration_ms": 23250.516653060913,
+  "chunks_count": 1,
+  "answer_length": 241,
+  "answer_preview": "1. The five forms of stinginess are lodging stinginess, family stinginess, gains stinginess, fame stinginess, and dhamma stinginess (AN 5.26.254).\n2. The meanest of these five forms of stinginess is t"
+}

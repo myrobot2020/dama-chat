@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780214232610",
+  "name": "an1_app.rag.run_rag",
+  "query": "Explain the full metaphor of the celestial coral tree Kovilara and how the devas of different realms rejoice according to AN 7.7.65.",
+  "start_time": 1780214232.6108994,
+  "status": "success",
+  "end_time": 1780214354.793618,
+  "duration_ms": 122182.71851539612,
+  "chunks_count": 2,
+  "answer_length": 949,
+  "answer_preview": "1. The celestial coral tree Kovilara is a special tree in the Tavatimsa heaven (AN 7.7.65).\n2. Once a year, when this tree blossoms, the devas of the 30 rejoice at each stage of its growth: leaf fall,"
+}

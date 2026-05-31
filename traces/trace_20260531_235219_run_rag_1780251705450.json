@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780251705450",
+  "name": "an1_app.rag.run_rag",
+  "query": "What five specific drawbacks are mentioned for a monk staying too long in one place according to AN 5.23.223",
+  "start_time": 1780251705.4506917,
+  "status": "success",
+  "end_time": 1780251739.777917,
+  "duration_ms": 34327.22520828247,
+  "chunks_count": 3,
+  "answer_length": 449,
+  "answer_preview": "1. A monk staying too long in one place accumulates many belongings (AN 5.23.223).\n2. A monk staying too long in one place stores up a lot of medicine (AN 5.23.223).\n3. A monk staying too long in one "
+}

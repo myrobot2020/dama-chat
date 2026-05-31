@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780130556890",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the five specific disadvantages for a monk who falls asleep without mindfulness?",
+  "start_time": 1780130556.8908782,
+  "status": "success",
+  "end_time": 1780130659.7774959,
+  "duration_ms": 102886.61766052246,
+  "chunks_count": 11,
+  "answer_length": 733,
+  "answer_preview": "The provided excerpts do not contain information to answer this question directly. However, they suggest that a monk who falls asleep without mindfulness may suffer disadvantages such as poor sleep, n"
+}

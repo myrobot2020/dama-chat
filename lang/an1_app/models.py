@@ -9,6 +9,7 @@ class Chunk(BaseModel):
     book: str = ""
     distance: Optional[float] = None
     text: str
+    epistemic_layer: Optional[str] = None
 
 class QueryRequest(BaseModel):
     question: str = Field(min_length=1)
@@ -51,6 +52,7 @@ class ItemDetail(BaseModel):
     aud_start_s: float = 0.0
     aud_end_s: float = 0.0
     chain: Optional[Dict[str, Any]] = None
+    sutta_name: str = ""
 
 class ChatHistoryAppend(BaseModel):
     question: str = ""

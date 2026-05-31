@@ -7,9 +7,10 @@ import uuid
 import zlib
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Annotated, Any, Dict, List, Optional, Set, Tuple
+from typing import Annotated, Any, Dict, Iterable, List, Optional, Set, Tuple
 
 
 def _load_dotenv(repo_root: Path) -> None:
@@ -43,7 +44,7 @@ def _load_dotenv(repo_root: Path) -> None:
 _load_dotenv(Path(__file__).resolve().parent)
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 import requests
 
@@ -81,6 +82,7 @@ GONG_MP3_PATH = (
     if _GONG_ENV
     else (_GONG_DEFAULT_MP3 if _GONG_DEFAULT_MP3.is_file() else (BASE_DIR / "temp_gong.wav"))
 )
+TRACES_PAGE_PATH = BASE_DIR / "global_chat_history"
 
 OLLAMA_BASE_URL = "http://localhost:11434"
 OLLAMA_MODEL = "mistral:instruct"
@@ -464,6 +466,7 @@ class QueryRequest(BaseModel):
     question: str = Field(min_length=1)
     k: int = Field(default=6, ge=1, le=20)
     use_llm: bool = Field(default=True)
+    lang: str = Field(default="en", description="Response language hint, e.g. en or ja")
     book: str = Field(
         default="all",
         description="Books: an1/an2/an3/all. NOTE: in this repo, all = an2+an3 (an1 is opt-in).",
@@ -474,6 +477,12 @@ class QueryRequest(BaseModel):
     def _norm_query_book(cls, v: str) -> str:
         b = (v or "all").strip().lower()
         return b if b in ("an1", "an2", "an3", "all") else "all"
+
+    @field_validator("lang")
+    @classmethod
+    def _norm_query_lang(cls, v: str) -> str:
+        lang = (v or "en").strip().lower()
+        return "ja" if lang.startswith("ja") else "en"
 
 
 class Chunk(BaseModel):
@@ -490,6 +499,175 @@ class QueryResponse(BaseModel):
     chunks: List[Chunk]
     answer: str = ""
     used_llm: bool = False
+
+
+def _chat_answer_for_request(req: QueryRequest) -> QueryResponse:
+    with _lock:
+        # Respect client-provided settings; do not force LLM usage.
+        book = (req.book or "all").strip().lower()
+        if book not in ("an1", "an2", "an3", "all"):
+            book = "all"
+        _dbg(
+            "H4",
+            "an1_app.py:api_query",
+            "Query",
+            {"book": book, "k": req.k, "use_llm": req.use_llm, "question_len": len(req.question), "lang": req.lang},
+        )
+        _dbg721082(
+            "H5",
+            "an1_app.py:api_query",
+            "Query received",
+            {"book": book, "k": req.k, "use_llm": req.use_llm, "question_len": len(req.question), "lang": req.lang},
+            run_id="pre-fix",
+        )
+
+        if _vertex_llm_enabled():
+            req.use_llm = True
+
+        question = req.question
+        if req.lang == "ja":
+            question = (
+                question
+                + "\n\nPlease answer in Japanese. Keep the answer concise and preserve citation format."
+            )
+
+        if _is_chat_only_message(req.question):
+            _dbg(
+                "H4",
+                "an1_app.py:api_query",
+                "Chat-only message; skip retrieval/LLM",
+                {"question_len": len(req.question)},
+            )
+            answer = _CHAT_ONLY_REPLY
+            if req.lang == "ja":
+                answer = "もちろんです。日本語で続けます。"
+            return QueryResponse(chunks=[], answer=answer, used_llm=False)
+
+        if vx.an1_vertex_enabled():
+            try:
+                bundle = vx.ensure_bundle_loaded(PERSIST_DIR)
+            except Exception as e:
+                _dbg("H2", "an1_app.py:api_query", "Vertex bundle missing", {"error": str(e)})
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Vertex bundle not available: {e}. Rebuild (POST /api/build) or set AN1_VERTEX_BUNDLE_GCS_URI.",
+                ) from e
+            try:
+                chunks = _retrieve_vertex(bundle, question, req.k, book=book)
+            except Exception as e:
+                _dbg("H2", "an1_app.py:api_query", "Vertex retrieval failed", {"error": str(e)})
+                raise HTTPException(status_code=502, detail=f"Vertex retrieval failed: {e}") from e
+            chunks = _filter_chat_chunks(chunks)
+
+            used_llm = False
+            answer = ""
+            if req.use_llm:
+                used_llm = True
+                llm_chunks = _filter_chat_chunks(chunks[:10])
+                allowed_an, allowed_can = _allowlists_from_chunks(llm_chunks)
+                try:
+                    _dbg(
+                        "H3",
+                        "an1_app.py:api_query",
+                        "Calling Vertex Gemini",
+                        {"chunks": len(llm_chunks), "model": vx.chat_model_name()},
+                    )
+                    answer = _call_llm(
+                        question,
+                        llm_chunks,
+                        book=book,
+                        allowed_an=allowed_an,
+                        allowed_can=allowed_can,
+                    )
+                    bad = _illegal_citations(answer, allowed_an, allowed_can)
+                    if bad:
+                        answer2 = _call_llm(
+                            question,
+                            llm_chunks,
+                            book=book,
+                            allowed_an=allowed_an,
+                            allowed_can=allowed_can,
+                            extra_user_instructions=(
+                                "Your previous draft used citations that are NOT allowed: "
+                                + ", ".join(bad)
+                                + ". Regenerate the answer using ONLY the ALLOWED CITATIONS list."
+                            ),
+                        )
+                        bad2 = _illegal_citations(answer2, allowed_an, allowed_can)
+                        answer = answer2 if not bad2 else _synthesize_retrieval_only_answer(chunks)
+                except Exception as e:
+                    _dbg("H3", "an1_app.py:api_query", "Vertex LLM failed", {"error": str(e)})
+                    raise HTTPException(status_code=502, detail=f"Vertex LLM call failed: {e}") from e
+
+            return QueryResponse(chunks=chunks, answer=answer, used_llm=used_llm)
+
+        if not PERSIST_DIR.exists() and not PERSIST_AN2_DIR.exists():
+            _dbg(
+                "H2",
+                "an1_app.py:api_query",
+                "Index missing",
+                {"persist_dir": str(PERSIST_DIR), "persist_an2": str(PERSIST_AN2_DIR)},
+            )
+            raise HTTPException(
+                status_code=400,
+                detail="No local index found. Run Rebuild (POST /api/build) first.",
+            )
+
+        chunks: List[Chunk] = []
+        try:
+            embed_model = _get_embed_model()
+            chunks = _retrieve_merged_local(embed_model, question, req.k, book=book)
+        except Exception as e:
+            _dbg(
+                "H2",
+                "an1_app.py:api_query",
+                "Embedding retrieval failed; using lexical fallback",
+                {"error": str(e)[:500]},
+            )
+            chunks = _lexical_retrieve_from_items(question, req.k, book=book)
+        chunks = _filter_chat_chunks(chunks)
+
+        used_llm = False
+        answer = ""
+        if req.use_llm:
+            used_llm = True
+            llm_chunks = _filter_chat_chunks(chunks[:10])
+            allowed_an, allowed_can = _allowlists_from_chunks(llm_chunks)
+            try:
+                _dbg(
+                    "H3",
+                    "an1_app.py:api_query",
+                    "Calling Ollama (merged AN1+AN2)",
+                    {"chunks": len(llm_chunks), "model": OLLAMA_MODEL},
+                )
+                answer = _call_llm(
+                    question,
+                    llm_chunks,
+                    book="all",
+                    allowed_an=allowed_an,
+                    allowed_can=allowed_can,
+                )
+                bad = _illegal_citations(answer, allowed_an, allowed_can)
+                if bad:
+                    answer2 = _call_llm(
+                        question,
+                        llm_chunks,
+                        book="all",
+                        allowed_an=allowed_an,
+                        allowed_can=allowed_can,
+                        extra_user_instructions=(
+                            "Your previous draft used citations that are NOT allowed: "
+                            + ", ".join(bad)
+                            + ". Regenerate the answer using ONLY the ALLOWED CITATIONS list."
+                        ),
+                    )
+                    bad2 = _illegal_citations(answer2, allowed_an, allowed_can)
+                    answer = answer2 if not bad2 else _synthesize_retrieval_only_answer(chunks)
+            except Exception as e:
+                _dbg("H3", "an1_app.py:api_query", "Ollama failed", {"error": str(e)})
+                raise HTTPException(status_code=502, detail=f"Ollama LLM call failed: {e}") from e
+
+        return QueryResponse(chunks=chunks, answer=answer, used_llm=used_llm)
 
 
 class BuildResponse(BaseModel):
@@ -2128,6 +2306,139 @@ def serve_gong_mp3() -> FileResponse:
     )
 
 
+def _trace_rows_from_chat_history(limit: int = 100) -> List[Dict[str, Any]]:
+    rows: List[Dict[str, Any]] = []
+    if not TRACES_PAGE_PATH.is_dir():
+        return rows
+    for path in sorted(TRACES_PAGE_PATH.glob("*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True):
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        for line in reversed(lines):
+            if not line.strip():
+                continue
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            rows.append(
+                {
+                    "run_id": path.stem,
+                    "title": str(rec.get("q") or rec.get("question") or path.stem)[:240],
+                    "status": "success" if str(rec.get("a") or rec.get("answer") or "").strip() else "running",
+                    "created_at": int(rec.get("ts") or rec.get("created_at") or time.time() * 1000),
+                    "duration_ms": int(rec.get("latency_ms") or 0),
+                    "source": "global_chat_history",
+                    "note": str(rec.get("a") or rec.get("answer") or "")[:500],
+                }
+            )
+            if len(rows) >= limit:
+                return rows
+    return rows[:limit]
+
+
+@app.get("/api/traces")
+def api_traces_page() -> HTMLResponse:
+    html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dama Traces</title>
+  <style>
+    body {{ margin:0; font-family: Inter, system-ui, sans-serif; background: linear-gradient(180deg, #f3ede0, #efe3c9); color:#222; }}
+    .wrap {{ max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; }}
+    .card {{ background: rgba(255,255,255,.62); border: 1px solid rgba(0,0,0,.08); border-radius: 20px; padding: 16px; margin-top: 14px; backdrop-filter: blur(10px); }}
+    .row {{ display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:center; }}
+    a {{ color:#7c5cff; }}
+    .trace {{ padding: 12px 0; border-top:1px solid rgba(0,0,0,.08); }}
+    .meta {{ font-size:12px; color:#666; display:flex; gap:10px; flex-wrap:wrap; margin-top: 6px; }}
+    .status {{ font-weight:700; text-transform:uppercase; font-size:11px; letter-spacing:.14em; }}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div style="font-size:26px;font-weight:700">Traces</div>
+        <div style="color:#666;margin-top:4px">Local chat traces from <code>{escape(str(TRACES_PAGE_PATH))}</code></div>
+      </div>
+      <div><a href="/">Back to chat</a></div>
+    </div>
+    <div class="card">
+      <div class="row"><div><strong>Endpoints</strong></div><div><a href="/api/traces/data">/api/traces/data</a> · <a href="/api/traces/status">/api/traces/status</a> · <a href="/api/traces/langsmith">/api/traces/langsmith</a></div></div>
+      <div id="state" style="margin-top:12px;color:#666">Loading...</div>
+      <div id="traces"></div>
+    </div>
+  </div>
+  <script>
+    async function main() {{
+      const [statusRes, dataRes] = await Promise.all([fetch('/api/traces/status'), fetch('/api/traces/data?limit=50')]);
+      const status = await statusRes.json();
+      const data = await dataRes.json();
+      document.getElementById('state').textContent = status.langsmith_configured ? 'LangSmith configured.' : 'LangSmith not configured, showing local traces only.';
+      const traces = data.traces || [];
+      document.getElementById('traces').innerHTML = traces.map(t => `
+        <div class="trace">
+          <div class="row">
+            <div><strong>${{t.title || 'Trace'}}</strong></div>
+            <div class="status">${{t.status || 'running'}}</div>
+          </div>
+          <div class="meta">
+            <span>${{t.run_id || ''}}</span>
+            <span>${{t.duration_ms || 0}} ms</span>
+            <span>${{new Date(t.created_at || Date.now()).toLocaleString()}}</span>
+            <span>${{t.source || 'local'}}</span>
+          </div>
+          <div style="margin-top:8px;white-space:pre-wrap">${{t.note || ''}}</div>
+        </div>
+      `).join('') || '<div style="padding:20px;color:#666">No traces yet.</div>';
+    }}
+    main().catch(err => {{
+      document.getElementById('state').textContent = 'Failed to load traces: ' + err;
+    }});
+  </script>
+</body>
+</html>"""
+    return HTMLResponse(html)
+
+
+@app.get("/api/traces/data")
+def api_traces_data(limit: int = Query(100, ge=1, le=500)) -> JSONResponse:
+    return JSONResponse({"traces": _trace_rows_from_chat_history(limit)})
+
+
+@app.get("/api/traces/status")
+def api_traces_status() -> JSONResponse:
+    return JSONResponse(
+        {
+            "langsmith_configured": bool(os.environ.get("LANGSMITH_API_URL", "").strip() and os.environ.get("LANGSMITH_API_KEY", "").strip()),
+            "langsmith_api_url": os.environ.get("LANGSMITH_API_URL", "").strip() or None,
+            "local_trace_dir": str(TRACES_PAGE_PATH),
+        }
+    )
+
+
+@app.get("/api/traces/langsmith")
+def api_traces_langsmith(limit: int = Query(100, ge=1, le=500)) -> JSONResponse:
+    api_url = os.environ.get("LANGSMITH_API_URL", "").strip()
+    api_key = os.environ.get("LANGSMITH_API_KEY", "").strip()
+    if not api_url or not api_key:
+        return JSONResponse({"configured": False, "runs": []})
+    api_url = api_url.rstrip("/")
+    last_error = None
+    for url in (f"{api_url}/runs?limit={limit}", f"{api_url}/api/v1/runs?limit={limit}"):
+        try:
+            r = _HTTP.get(url, headers={"x-api-key": api_key, "Authorization": f"Bearer {api_key}"}, timeout=15)
+            if r.ok:
+                return JSONResponse({"configured": True, "runs": r.json()})
+            last_error = f"{r.status_code}: {r.text[:200]}"
+        except Exception as e:
+            last_error = str(e)
+    return JSONResponse({"configured": True, "error": last_error, "runs": []})
+
+
 @app.get("/api/items")
 def api_items(q: str = Query(default=""), book: str = Query("all")) -> JSONResponse:
     bq = (book or "all").strip().lower()
@@ -2560,164 +2871,38 @@ def api_query(
     authorization: Annotated[Optional[str], Header()] = None,
 ) -> QueryResponse:
     _require_api_user(request, authorization)
-    with _lock:
-        # Respect client-provided settings; do not force LLM usage.
-        book = (req.book or "all").strip().lower()
-        if book not in ("an1", "an2", "an3", "all"):
-            book = "all"
-        _dbg(
-            "H4",
-            "an1_app.py:api_query",
-            "Query",
-            {"book": book, "k": req.k, "use_llm": req.use_llm, "question_len": len(req.question)},
-        )
-        _dbg721082(
-            "H5",
-            "an1_app.py:api_query",
-            "Query received",
-            {"book": book, "k": req.k, "use_llm": req.use_llm, "question_len": len(req.question)},
-            run_id="pre-fix",
-        )
+    return _chat_answer_for_request(req)
 
-        # If Vertex LLM is enabled (Cloud Run), use it even if the UI defaulted to retrieval-only.
-        if _vertex_llm_enabled():
-            req.use_llm = True
 
-        if _is_chat_only_message(req.question):
-            _dbg(
-                "H4",
-                "an1_app.py:api_query",
-                "Chat-only message; skip retrieval/LLM",
-                {"question_len": len(req.question)},
-            )
-            return QueryResponse(chunks=[], answer=_CHAT_ONLY_REPLY, used_llm=False)
+@app.post("/api/query_stream")
+def api_query_stream(
+    request: Request,
+    req: QueryRequest,
+    authorization: Annotated[Optional[str], Header()] = None,
+) -> StreamingResponse:
+    _require_api_user(request, authorization)
 
-        if vx.an1_vertex_enabled():
-            try:
-                bundle = vx.ensure_bundle_loaded(PERSIST_DIR)
-            except Exception as e:
-                _dbg("H2", "an1_app.py:api_query", "Vertex bundle missing", {"error": str(e)})
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"Vertex bundle not available: {e}. Rebuild (POST /api/build) or set AN1_VERTEX_BUNDLE_GCS_URI.",
-                ) from e
-            try:
-                chunks = _retrieve_vertex(bundle, req.question, req.k, book=book)
-            except Exception as e:
-                _dbg("H2", "an1_app.py:api_query", "Vertex retrieval failed", {"error": str(e)})
-                raise HTTPException(status_code=502, detail=f"Vertex retrieval failed: {e}") from e
-            chunks = _filter_chat_chunks(chunks)
+    result = _chat_answer_for_request(req)
+    payload = {"chunks": [c.model_dump() for c in result.chunks], "answer": result.answer, "used_llm": result.used_llm}
 
-            used_llm = False
-            answer = ""
-            if req.use_llm:
-                used_llm = True
-                llm_chunks = _filter_chat_chunks(chunks[:10])
-                allowed_an, allowed_can = _allowlists_from_chunks(llm_chunks)
-                try:
-                    _dbg(
-                        "H3",
-                        "an1_app.py:api_query",
-                        "Calling Vertex Gemini",
-                        {"chunks": len(llm_chunks), "model": vx.chat_model_name()},
-                    )
-                    answer = _call_llm(
-                        req.question,
-                        llm_chunks,
-                        book=book,
-                        allowed_an=allowed_an,
-                        allowed_can=allowed_can,
-                    )
-                    bad = _illegal_citations(answer, allowed_an, allowed_can)
-                    if bad:
-                        answer2 = _call_llm(
-                            req.question,
-                            llm_chunks,
-                            book=book,
-                            allowed_an=allowed_an,
-                            allowed_can=allowed_can,
-                            extra_user_instructions=(
-                                "Your previous draft used citations that are NOT allowed: "
-                                + ", ".join(bad)
-                                + ". Regenerate the answer using ONLY the ALLOWED CITATIONS list."
-                            ),
-                        )
-                        bad2 = _illegal_citations(answer2, allowed_an, allowed_can)
-                        answer = answer2 if not bad2 else _synthesize_retrieval_only_answer(chunks)
-                except Exception as e:
-                    _dbg("H3", "an1_app.py:api_query", "Vertex LLM failed", {"error": str(e)})
-                    raise HTTPException(status_code=502, detail=f"Vertex LLM call failed: {e}") from e
-
-            return QueryResponse(chunks=chunks, answer=answer, used_llm=used_llm)
-
-        if not PERSIST_DIR.exists() and not PERSIST_AN2_DIR.exists():
-            _dbg(
-                "H2",
-                "an1_app.py:api_query",
-                "Index missing",
-                {"persist_dir": str(PERSIST_DIR), "persist_an2": str(PERSIST_AN2_DIR)},
-            )
-            raise HTTPException(
-                status_code=400,
-                detail="No local index found. Run Rebuild (POST /api/build) first.",
-            )
-
-        chunks: List[Chunk] = []
+    def _iter() -> Iterable[bytes]:
         try:
-            embed_model = _get_embed_model()
-            chunks = _retrieve_merged_local(embed_model, req.question, req.k, book=book)
+            yield b"event: meta\n"
+            yield ("data: " + json.dumps({"used_llm": result.used_llm}, ensure_ascii=False) + "\n\n").encode("utf-8")
+            text = result.answer or ""
+            if not text:
+                yield b"event: done\ndata: {}\n\n"
+                return
+            step = 60
+            for i in range(0, len(text), step):
+                chunk = text[i : i + step]
+                yield ("event: delta\n" + "data: " + json.dumps({"text": chunk}, ensure_ascii=False) + "\n\n").encode("utf-8")
+                time.sleep(0.01)
+            yield ("event: done\n" + "data: " + json.dumps(payload, ensure_ascii=False) + "\n\n").encode("utf-8")
         except Exception as e:
-            # Most common cause: HF hub download retries (503/504) making the UI appear "stuck".
-            _dbg(
-                "H2",
-                "an1_app.py:api_query",
-                "Embedding retrieval failed; using lexical fallback",
-                {"error": str(e)[:500]},
-            )
-            chunks = _lexical_retrieve_from_items(req.question, req.k, book=book)
-        chunks = _filter_chat_chunks(chunks)
+            yield ("event: error\n" + "data: " + json.dumps({"error": str(e)}, ensure_ascii=False) + "\n\n").encode("utf-8")
 
-        used_llm = False
-        answer = ""
-        if req.use_llm:
-            used_llm = True
-            llm_chunks = _filter_chat_chunks(chunks[:10])
-            allowed_an, allowed_can = _allowlists_from_chunks(llm_chunks)
-            try:
-                _dbg(
-                    "H3",
-                    "an1_app.py:api_query",
-                    "Calling Ollama (merged AN1+AN2)",
-                    {"chunks": len(llm_chunks), "model": OLLAMA_MODEL},
-                )
-                answer = _call_llm(
-                    req.question,
-                    llm_chunks,
-                    book="all",
-                    allowed_an=allowed_an,
-                    allowed_can=allowed_can,
-                )
-                bad = _illegal_citations(answer, allowed_an, allowed_can)
-                if bad:
-                    answer2 = _call_llm(
-                        req.question,
-                        llm_chunks,
-                        book="all",
-                        allowed_an=allowed_an,
-                        allowed_can=allowed_can,
-                        extra_user_instructions=(
-                            "Your previous draft used citations that are NOT allowed: "
-                            + ", ".join(bad)
-                            + ". Regenerate the answer using ONLY the ALLOWED CITATIONS list."
-                        ),
-                    )
-                    bad2 = _illegal_citations(answer2, allowed_an, allowed_can)
-                    answer = answer2 if not bad2 else _synthesize_retrieval_only_answer(chunks)
-            except Exception as e:
-                _dbg("H3", "an1_app.py:api_query", "Ollama failed", {"error": str(e)})
-                raise HTTPException(status_code=502, detail=f"Ollama LLM call failed: {e}") from e
-
-        return QueryResponse(chunks=chunks, answer=answer, used_llm=used_llm)
+    return StreamingResponse(_iter(), media_type="text/event-stream")
 
 
 class FeedbackRequest(BaseModel):
@@ -2796,3 +2981,7 @@ def api_pedagogy_events_list(
         rows = []
     return JSONResponse({"events": rows})
 
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)

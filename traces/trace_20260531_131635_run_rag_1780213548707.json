@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780213548707",
+  "name": "an1_app.rag.run_rag",
+  "query": "According to AN 5.23.226, what are the dangers of spending too much time in the company of families?",
+  "start_time": 1780213548.7072947,
+  "status": "success",
+  "end_time": 1780213595.2389073,
+  "duration_ms": 46531.61263465881,
+  "chunks_count": 3,
+  "answer_length": 553,
+  "answer_preview": "1. The dangers of spending too much time in the company of families for a mendicant, as stated in AN 5.23.226, are:\n    - One often sees members of the opposite sex (AN 5.23.226)\n    - Seeing them, on"
+}

@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780252286567",
+  "name": "an1_app.rag.run_rag",
+  "query": "What specific five consequences should a monk expect if they fall asleep unmindfully?",
+  "start_time": 1780252286.5676014,
+  "status": "success",
+  "end_time": 1780252329.153685,
+  "duration_ms": 42586.08365058899,
+  "chunks_count": 1,
+  "answer_length": 274,
+  "answer_preview": "A monk who falls asleep unmindfully can expect the following five consequences:\n\n1. They sleep badly (AN 5.20.1210)\n2. They wake up tired (AN 5.20.1210)\n3. They see evil visions (AN 5.20.1210)\n4. Deva"
+}

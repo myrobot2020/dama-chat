@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780123902742",
+  "name": "an1_app.rag.run_rag",
+  "query": "How can a resident monk be of great service to their fellow residents?",
+  "start_time": 1780123902.7421691,
+  "status": "success",
+  "end_time": 1780124003.9053965,
+  "duration_ms": 101163.2273197174,
+  "chunks_count": 6,
+  "answer_length": 822,
+  "answer_preview": "A resident monk can be of great service to their fellow residents by following five key practices (AN 1). These include being virtuous, well-versed in the Dhamma and Vinaya, helping to repair the mona"
+}

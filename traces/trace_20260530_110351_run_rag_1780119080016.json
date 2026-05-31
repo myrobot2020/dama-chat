@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780119080016",
+  "name": "an1_app.rag.run_rag",
+  "query": "What did the Buddha say about the end of the world?",
+  "start_time": 1780119080.016549,
+  "status": "success",
+  "end_time": 1780119231.7508144,
+  "duration_ms": 151734.2653274536,
+  "chunks_count": 11,
+  "answer_length": 961,
+  "answer_preview": "The Buddha did not discuss the end of the world in the provided excerpts. However, he did talk about the consequences of one's actions and the importance of cultivating the path to enlightenment (AN 7"
+}

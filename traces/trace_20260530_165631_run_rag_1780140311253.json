@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780140311253",
+  "name": "an1_app.rag.run_rag",
+  "query": "What did the Buddha tell the ascetic Vappa about the waning of ignorance and the flow of asavas",
+  "start_time": 1780140311.253681,
+  "status": "success",
+  "end_time": 1780140391.7219596,
+  "duration_ms": 80468.27864646912,
+  "chunks_count": 11,
+  "answer_length": 512,
+  "answer_preview": "The Buddha explained to the ascetic Vappa that the waning of ignorance and the flow of asavas (ignorance-rooted defilements) are related to previous unripened karmas. (AN 20.1.95) He also taught that "
+}

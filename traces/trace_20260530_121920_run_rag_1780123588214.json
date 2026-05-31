@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780123588214",
+  "name": "an1_app.rag.run_rag",
+  "query": "Why is staying too long in one place considered a disadvantage for a monk's practice?",
+  "start_time": 1780123588.2146552,
+  "status": "success",
+  "end_time": 1780123760.0207767,
+  "duration_ms": 171806.1215877533,
+  "chunks_count": 6,
+  "answer_length": 737,
+  "answer_preview": "Staying too long in one place is considered a disadvantage for a monk's practice because it can lead to attachment and distractions (AN 1.2). This can manifest as excessive interaction with laypeople,"
+}

@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780253267990",
+  "name": "an1_app.rag.run_rag",
+  "query": "What did Sariputta say to Vappa about the Kovilara tree?",
+  "start_time": 1780253267.99068,
+  "status": "success",
+  "end_time": 1780253302.0827425,
+  "duration_ms": 34092.06247329712,
+  "chunks_count": 1,
+  "answer_length": 397,
+  "answer_preview": "Sariputta said to Vappa that the Kovilara tree is like a monk who cultivates the holy life and attains the Arahant. Just as the celestial coral tree blossoms step by step, so a monk attains the first "
+}

@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780214158941",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the five kinds of stinginess discussed in AN 5.26.254, and how does the commentary cAN 5.26.254 explain the meanest one?",
+  "start_time": 1780214158.941356,
+  "status": "success",
+  "end_time": 1780214232.5995643,
+  "duration_ms": 73658.20837020874,
+  "chunks_count": 3,
+  "answer_length": 840,
+  "answer_preview": "1. The five kinds of stinginess discussed in AN 5.26.254 are: stinginess with dwellings (AN 5.26.254), families (AN 5.26.254), material things (AN 5.26.254), praise (AN 5.26.254), and the teachings (D"
+}

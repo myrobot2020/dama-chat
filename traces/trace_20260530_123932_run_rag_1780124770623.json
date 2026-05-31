@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780124770623",
+  "name": "an1_app.rag.run_rag",
+  "query": "What was Sariputta's reflection on who a monk should respect and rely upon?",
+  "start_time": 1780124770.6235638,
+  "status": "success",
+  "end_time": 1780124972.0366356,
+  "duration_ms": 201413.07187080383,
+  "chunks_count": 6,
+  "answer_length": 960,
+  "answer_preview": "Sariputta, a prominent disciple of the Buddha, reflected on who a monk should respect and rely upon to abandon unwholesome states and cultivate wholesome ones. According to AN 7.7.66 (sutta), he concl"
+}

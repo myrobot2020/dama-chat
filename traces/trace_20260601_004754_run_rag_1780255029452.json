@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780255029452",
+  "name": "an1_app.rag.run_rag",
+  "query": "Compare what AN 5.22.211 says about reviling Aryans with what AN 5.22.213 says about wealth loss.",
+  "start_time": 1780255029.4520462,
+  "status": "success",
+  "end_time": 1780255074.3358388,
+  "duration_ms": 44883.79263877869,
+  "chunks_count": 2,
+  "answer_length": 729,
+  "answer_preview": "A mendicant who abuses and insults their spiritual companions (AN 5.22.211) can expect five drawbacks: expulsion, cut off, blocked out; or they commit a corrupt offense; or they contract a severe illn"
+}

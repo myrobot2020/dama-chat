@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780253132883",
+  "name": "an1_app.rag.run_rag",
+  "query": "What are the advantages of not keeping precepts according to other books like the Digha Nikaya?",
+  "start_time": 1780253132.883601,
+  "status": "success",
+  "end_time": 1780253198.7246587,
+  "duration_ms": 65841.05777740479,
+  "chunks_count": 1,
+  "answer_length": 680,
+  "answer_preview": "1. A person who does not keep the precepts suffers loss of wealth (cAN 5.22.213).\n2. He gets a bad reputation due to his actions such as killing animals, lying, cheating, stealing, seducing another's "
+}

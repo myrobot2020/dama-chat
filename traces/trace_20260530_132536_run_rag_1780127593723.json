@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780127593723",
+  "name": "an1_app.rag.run_rag",
+  "query": "What is the 'men of the leopard's path' and how does it relate to the purification of moral conduct?",
+  "start_time": 1780127593.7232609,
+  "status": "success",
+  "end_time": 1780127736.61703,
+  "duration_ms": 142893.7690258026,
+  "chunks_count": 7,
+  "answer_length": 1023,
+  "answer_preview": "The 'men of the leopard's path' refers to the factor of exertion for the purification of moral conduct in the Buddha's teachings (AN 4.20.194). This involves making an effort to abandon unwholesome ac"
+}

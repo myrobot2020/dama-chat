@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780144137619",
+  "name": "an1_app.rag.run_rag",
+  "query": "When a monk stays too long in one place, what does the sutta say about accumulation of belongings versus duties, and which one leads to regret when leaving?",
+  "start_time": 1780144137.6198008,
+  "status": "success",
+  "end_time": 1780144225.5071485,
+  "duration_ms": 87887.34769821167,
+  "chunks_count": 12,
+  "answer_length": 652,
+  "answer_preview": "In the sutta (AN 5.23.223), the Buddha mentions that when a monk stays too long in one place, he accumulates many belongings and duties. The disadvantage of this is that when he leaves, he does so wit"
+}

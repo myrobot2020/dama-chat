@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780253198733",
+  "name": "an1_app.rag.run_rag",
+  "query": "Compare the disadvantages of reviling Aryans with the disadvantages of wealth loss in the moral suttas.",
+  "start_time": 1780253198.7335315,
+  "status": "success",
+  "end_time": 1780253224.31996,
+  "duration_ms": 25586.42864227295,
+  "chunks_count": 1,
+  "answer_length": 421,
+  "answer_preview": "The disadvantages for someone who abuses and reviles Aryans, as stated in (cAN 5.22.211), include expulsion, a definite hindrance, committing a foul offense, being stricken by a grievous disease or il"
+}

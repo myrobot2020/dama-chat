@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780202825824",
+  "name": "an1_app.rag.run_rag",
+  "query": "Why does a monk's wish to be free from asavas often fail if they don't apply themselves to practice?",
+  "start_time": 1780202825.8248563,
+  "status": "success",
+  "end_time": 1780203043.6720202,
+  "duration_ms": 217847.16391563416,
+  "chunks_count": 9,
+  "answer_length": 1441,
+  "answer_preview": "The provided excerpts suggest that a monk's wish to be free from asavas often fails if they don't apply themselves to practice because the cultivation of various mental states and ethical conduct is e"
+}

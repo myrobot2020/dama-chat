@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780202521625",
+  "name": "an1_app.rag.run_rag",
+  "query": "What was Sariputta's reflection on who a monk should respect and rely upon?",
+  "start_time": 1780202521.6253955,
+  "status": "success",
+  "end_time": 1780202825.8036168,
+  "duration_ms": 304178.2212257385,
+  "chunks_count": 8,
+  "answer_length": 95,
+  "answer_preview": "LLM error: HTTPConnectionPool(host='localhost', port=11434): Read timed out. (read timeout=300)"
+}

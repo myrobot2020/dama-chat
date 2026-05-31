@@ -1,0 +1,12 @@
+{
+  "run_id": "run_rag_1780252601361",
+  "name": "an1_app.rag.run_rag",
+  "query": "Why does a monk's wish to be free from asavas fail if they do not apply themselves to practice?",
+  "start_time": 1780252601.3619554,
+  "status": "success",
+  "end_time": 1780252658.9951558,
+  "duration_ms": 57633.2004070282,
+  "chunks_count": 1,
+  "answer_length": 454,
+  "answer_preview": "A monk's wish to be free from asavas fails if they do not apply themselves to practice because their heart is not so free (AN 7.7.67). The reason for this is lack of making become, which refers to the"
+}
