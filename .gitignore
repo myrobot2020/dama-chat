@@ -33,3 +33,12 @@ scripts/serviceAccount.json
 
 # Node / front-end deps (never commit)
 **/node_modules/
+
+# Local run traces and temp logs
+traces/
+*.log
+agenttrace/
+**/__pycache__/
+best_score.txt
+frontend snapshot testing*.png
+

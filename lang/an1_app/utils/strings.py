@@ -72,10 +72,12 @@ def preview_text(text: str, limit: int = 1600) -> str:
     return s[:limit].rstrip() + "…"
 
 def tokenize_query(q: str, stopwords: Set[str] = STOPWORDS) -> List[str]:
-    tokens = [
-        t for t in re.findall(r"[a-zA-Z0-9']+", (q or "").lower())
-        if len(t) >= 3 and t not in stopwords
-    ]
+    tokens = []
+    for t in re.findall(r"[a-zA-Z0-9']+", (q or "").lower()):
+        if t in stopwords:
+            continue
+        if len(t) >= 3 or t.isdigit():
+            tokens.append(t)
     return tokens[:12]
 
 def normalize_chat_probe(q: str) -> str:

@@ -50,19 +50,67 @@ def retrieve_lance(
 
         # Vector search (fetch extra rows to account for filtered MCQs/layers)
         fetch_limit = max(k * 4, 150)
-        results = tbl.search(q_emb).limit(fetch_limit).to_pandas()
+        vec_df = tbl.search(q_emb).limit(fetch_limit).to_pandas()
+
+        # Hybrid lexical fallback to fetch relevant matches missed by vector embeddings
+        from ..utils.strings import tokenize_query
+        import pandas as pd
+        tokens = tokenize_query(query)
+        if tokens:
+            tokens_lower = [t.lower() for t in tokens]
+            all_df = tbl.to_pandas()
+            
+            def get_match_score(row):
+                text = str(row.get("text", "")).lower()
+                suttaid = str(row.get("suttaid", "")).lower()
+                commentary_id = str(row.get("commentary_id", "")).lower()
+                score = 0.0
+                for tok in tokens_lower:
+                    if tok in text:
+                        score += 1.0
+                    if tok in suttaid or tok in commentary_id:
+                        score += 5.0
+                return score
+            
+            all_df["lex_score"] = all_df.apply(get_match_score, axis=1)
+            lex_df = all_df[all_df["lex_score"] > 0.0]
+            lex_df = lex_df.sort_values(by="lex_score", ascending=False).head(fetch_limit)
+            
+            combined_rows = {}
+            for _, row in vec_df.iterrows():
+                row_id = row.get("id")
+                combined_rows[row_id] = row
+                
+            for _, row in lex_df.iterrows():
+                row_id = row.get("id")
+                if row_id in combined_rows:
+                    # If it's already in vec_df but has poor vector distance, boost it by setting distance to 0.1
+                    combined_rows[row_id]["_distance"] = min(float(combined_rows[row_id].get("_distance", 1.0)), 0.1)
+                else:
+                    row_copy = row.copy()
+                    row_copy["_distance"] = 0.1  # Set a low distance for keyword-only matches so they survive similarity filter
+                    combined_rows[row_id] = row_copy
+                    
+            results = pd.DataFrame(combined_rows.values())
+            if not results.empty and "_distance" in results.columns:
+                results = results.sort_values(by="_distance", ascending=True)
+        else:
+            results = vec_df
 
         from ..utils.strings import normalize_suttaid_an1, normalize_commentary_id
 
         chunks = []
         for _, row in results.iterrows():
-            # Skip generated MCQ quiz questions
             row_id = str(row.get("id", "")).lower()
             if "_mcq" in row_id:
                 continue
 
-            # Epistemic Layer Filtering
+            kind = str(row.get("kind", "sutta")).lower()
             epistemic_layer = str(row.get("epistemic_layer", "derivative")).strip().lower()
+            if kind == "commentary" and epistemic_layer == "derivative":
+                epistemic_layer = "commentary"
+
+            # Epistemic Layer Filtering
             if allowed_layers is not None:
                 allowed_norm = [l.lower() for l in allowed_layers]
                 if epistemic_layer not in allowed_norm:

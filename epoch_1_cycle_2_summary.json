@@ -1,0 +1,37 @@
+{
+  "epoch": "1",
+  "cycle": "2",
+  "avg_score": 0.58,
+  "results": [
+    {
+      "suttaid": "AN 3.47",
+      "question": "What does the Buddha say about the three marks of the conditioned?",
+      "score": 0.65,
+      "answer": "The Buddha discusses the three marks of the conditioned in AN 3.47. According to the sutta, there are three marks of the conditioned:\n\n1. Its birth is apparent (AN 3.47: 'Its birth is apparent...').\n2. Its passing away is apparent (AN 3.47: 'its passing away is apparent...').\n3. Its changeability while it persists is apparent (AN 3.47: 'its changeability while it persists is apparent...').\n\nThere is no discussion of the three marks of the unconditioned in this sutta."
+    },
+    {
+      "suttaid": "AN 4.20.194",
+      "question": "How does the 'men of the leopard's path' relate to the purification of moral conduct?",
+      "score": 0.95,
+      "answer": "The 'men of the leopard's path' relate to the purification of moral conduct as described in AN 4.20.194.\n\nAccording to the sutta (cAN AN 4.20.194), the factor of exertion for the utter purification of morals is: \"He resolves: 'I will bring to perfection such a purification of moral conduct if it be incomplete, and if complete I will supplement it here and there by wisdom.'\" (cAN AN 4.20.194)\n\nThis indicates that the men of the leopard's path are those who resolve to continually improve their moral conduct through wisdom, demonstrating a commitment to the purification of moral conduct.\n\n### [Modern Reflection - non-canonical interpretation]"
+    },
+    {
+      "suttaid": "AN 5.22.211",
+      "question": "What are the five consequences a monk should expect if they abuse or revile an Aryan?",
+      "score": 0.0,
+      "answer": "This query is not supported by the retrieved canonical or traditional commentary texts.\n\nExplanation:\nThe provided passage is from a teacher's commentary (cAN 5.22.211), which explains the disadvantages for someone who abuses and reviles aryans, as well as the advantages. However, it does not directly address the specific question of \"five consequences\" that a monk should expect if they abuse or revile an Aryan. The passage only mentions four fields of merit (the Buddha, disciples of the Buddha, mother, and father) and provides general advice on being careful in one's conduct towards aryans."
+    },
+    {
+      "suttaid": "AN 5.22.213",
+      "question": "Why does failing in moral conduct lead to a loss of wealth according to the teacher's commentary?",
+      "score": 0.65,
+      "answer": "This query is supported by the retrieved traditional commentary texts.\n\nAccording to the teacher's commentary (cAN 5.22.213), failing in moral conduct leads to a loss of wealth due to four disadvantages:\n\n1. The person suffers loss of wealth because they neglect their duties, as stated: \"so he comes to neglect his duties so he suffers loss of wealth\" (cAN 5.22.213).\n2. The person gets a bad reputation, as stated: \"people say this guy he is under uh kills animals or he lies or he cheats or he um steals others property or he seduces another's husband or wife or he's a drunkard etc he gets a bad reputation\" (cAN 5.22.213).\n3. The person does not have confidence, as stated: \"he does not have the confidence like he does things he has to be ashamed of so whenever he approached a company of people he approaches them without confidence\" (cAN 5.22.213).\n4. The person dies with mental disturbance, as stated: \"there are 2 aspects here 1 is when a person grows older if he does not keep the precepts a lot of remorse arises and because of remorse that person becomes mentally disturbed so that a person it is seen that people who do not keep the precepts are liable to become senile at a younger age sometimes some people in their 50s they become senile talk a lot of nonsense because they have a lot of remorse\" (cAN 5.22.213).\n\nThis explanation is based on traditional commentary rather than direct canonical scripture."
+    },
+    {
+      "suttaid": "AN 5.25.250",
+      "question": "What are the five drawbacks of becoming devoted to a single monk?",
+      "score": 0.65,
+      "answer": "According to the passage AN 5.25.250:\n\nThe five drawbacks of becoming devoted to a single monk are:\n\n1. Losing much of their faith in mendicants (AN 5.25.250)\n2. Not frequenting other mendicants (AN 5.25.250)\n3. Not hearing the true teaching (AN 5.25.250)\n4. Falling away from the true teaching (AN 5.25.250)\n5. The individual falls into an offense such that the Sa\u1e45gha suspends them, and they lose much of their faith in mendicants (AN 5.25.250)\n\nThese drawbacks are explicitly stated in the passage as the five consequences of placing faith in a single monk."
+    }
+  ]
+}

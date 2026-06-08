@@ -29,7 +29,7 @@ Write-Host "Starting DAMA backend on http://$backendHost`:$backendPort"
 Start-Process powershell -WindowStyle Hidden -ArgumentList @(
     "-NoExit",
     "-Command",
-    "Set-Location 'C:\Users\ADMIN\Desktop\damachat'; if (Test-Path .\.venv\Scripts\Activate.ps1) { .\.venv\Scripts\Activate.ps1 }; if (-not (Get-Command uvicorn -ErrorAction SilentlyContinue)) { Write-Host 'Backend deps missing. Run: pip install -r requirements.txt' }; uvicorn an1_app.main:app --app-dir lang --reload --host $backendHost --port $backendPort"
+    "Set-Location 'C:\Users\ADMIN\Desktop\damachat'; if (Test-Path .\.venv\Scripts\Activate.ps1) { .\.venv\Scripts\Activate.ps1 }; if (-not (Get-Command python -ErrorAction SilentlyContinue)) { Write-Host 'Backend deps missing. Run: pip install -r requirements.txt' }; python -m uvicorn an1_app.main:app --app-dir lang --reload --host $backendHost --port $backendPort"
 )
 
 Write-Host "Starting DAMA mobile frontend in damamob"

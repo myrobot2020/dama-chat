@@ -1,0 +1,37 @@
+{
+  "epoch": "2",
+  "cycle": "1",
+  "avg_score": 0.74,
+  "results": [
+    {
+      "suttaid": "AN 5.22.211",
+      "question": "What does the teacher's commentary say about lay persons who abuse or revile Aryans?",
+      "score": 0.45,
+      "answer": "Based on the provided passages, the teacher's commentary states that lay persons who abuse or revile Aryans will face disadvantages such as expulsion, a definite hindrance, committing a foul offense, being stricken by a grievous disease or illness, or dying muddled in thought (cAN 5.22.211)."
+    },
+    {
+      "suttaid": "AN 5.22.213",
+      "question": "Why does failing in moral conduct lead to a bad reputation for a person?",
+      "score": 0.65,
+      "answer": "Based on the provided passages, failing in moral conduct leads to a bad reputation for a person because of the disadvantages mentioned in the commentary:\n\ncAN 5.22.213\nso in this if a person feels to keep the precepts 1 he suffers loss of wealth true neglect why because if a person breaks the precepts for example he takes to liquor or he romanizes how he gambles and etc then he comes to neglect his duties so he suffers loss of wealth\n\nThe second disadvantage mentioned is:\n\ncAN 5.22.213\nhe gets a bad reputation people say this guy he is under uh kills animals or he lies or he cheats or he um steals others property or he seduces another's husband or wife or he's a drunkard etc he gets a bad reputation\n\nThese disadvantages are stated as consequences of failing in moral conduct, leading to a loss of wealth and a bad reputation."
+    },
+    {
+      "suttaid": "AN 5.26.254",
+      "question": "What are the five forms of stinginess and which one does the Buddha call the meanest?",
+      "score": 0.8,
+      "answer": "The five forms of stinginess are:\n\n1. Stinginess as to one's lodging\n2. Stinginess as to one's family\n3. Stinginess as to gains\n4. Stinginess as to fame\n5. Stinginess as to Dhamma\n\nThe meanest of these five is stinginess as to Dhamma (cAN AN 5.254)."
+    },
+    {
+      "suttaid": "AN 7.7.65",
+      "question": "What is the metaphor of the celestial coral tree Kovilara and the devas?",
+      "score": 0.85,
+      "answer": "I cannot provide a direct answer to the question about the metaphor of the celestial coral tree Kovilara and the devas based on the provided passage. The passage does not mention the celestial coral tree Kovilara and the devas as a metaphor. \n\nIs there anything else I can help you with?"
+    },
+    {
+      "suttaid": "AN 7.7.66",
+      "question": "What was Sariputta's reflection on who a monk should respect and rely upon?",
+      "score": 0.95,
+      "answer": "According to AN 7.66, Sariputta reflected that a monk should respect and rely upon the Teacher, Dhamma, Sangha, training, concentration, earnestness, and good will if he would abandon unwholesome ways and make wholesomeness become.\n\n(cAN) This passage indicates that Sariputta's reflection was in line with the Buddha's teaching, and the Buddha confirmed Sariputta's understanding of his speech."
+    }
+  ]
+}

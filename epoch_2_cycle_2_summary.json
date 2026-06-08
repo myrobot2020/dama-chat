@@ -1,0 +1,37 @@
+{
+  "epoch": "2",
+  "cycle": "2",
+  "avg_score": 0.74,
+  "results": [
+    {
+      "suttaid": "AN 5.22.211",
+      "question": "What does the teacher's commentary say about lay persons who abuse or revile Aryans?",
+      "score": 0.45,
+      "answer": "Based on the provided passages, the teacher's commentary states that lay persons who abuse or revile Aryans will face disadvantages such as expulsion, a definite hindrance, committing a foul offense, being stricken by a grievous disease or illness, or dying muddled in thought (cAN 5.22.211). This explanation is based on traditional commentary rather than direct canonical scripture."
+    },
+    {
+      "suttaid": "AN 5.22.213",
+      "question": "Why does failing in moral conduct lead to a bad reputation for a person?",
+      "score": 0.65,
+      "answer": "Based on the provided passages, failing in moral conduct leads to a bad reputation for a person because of the consequences mentioned in the teacher commentary (cAN 5.22.213). According to the commentary, when a person breaks the precepts and neglects their duties, they suffer loss of wealth, get a bad reputation due to their negative actions such as killing animals, lying, cheating, stealing, seducing another's husband or wife, or becoming a drunkard, lose confidence in themselves, and ultimately die with remorse, become mentally disturbed, or arise in the warfall plains after death.\n\nThis explanation is based on traditional commentary rather than direct canonical scripture."
+    },
+    {
+      "suttaid": "AN 5.26.254",
+      "question": "What are the five forms of stinginess and which one does the Buddha call the meanest?",
+      "score": 0.8,
+      "answer": "The five forms of stinginess are:\n\n1. Stinginess as to one's lodging\n2. Stinginess as to one's family\n3. Stinginess as to gains\n4. Stinginess as to fame\n5. Stinginess as to Dhamma\n\nAccording to the Buddha, the meanest form of stinginess is: \n\nStinginess as to Dhamma (AN 5.254)"
+    },
+    {
+      "suttaid": "AN 7.7.65",
+      "question": "What is the metaphor of the celestial coral tree Kovilara and the devas?",
+      "score": 0.85,
+      "answer": "The metaphor of the celestial coral tree Kovilara and the devas is a comparison between a monk's spiritual progress and the relationship between the asuras (demons) and the devas (gods) in the Pali Canon.\n\nAccording to AN 9.39, when the devas flee from the asuras, they think: \"Now that we have come to the refuge for the fearful, we will henceforth dwell by ourselves and have no dealings with the asuras.\" Similarly, when a monk enters and abides in the first jhana, he thinks: \"Now that I have come to the refuge for the fearful, I will henceforth dwell by myself and have no dealings with Mara\" (the Evil One). This comparison suggests that just as the devas seek refuge from the asuras, a monk seeks spiritual refuge from worldly desires and attachments.\n\nWhen the devas eventually return to their city, they think: \"Now that we have come to the refuge for the fearful, we will dwell by ourselves and have nothing to do with the devas.\" A monk who has reached higher states of consciousness, such as the sphere of infinite space or the sphere of neither perception nor non-perception, is said to have put a darkness about Mara, making him invisible to the Evil One. This further reinforces the idea that the monk has achieved spiritual refuge and separation from worldly desires.\n\nIn summary, the celestial coral tree Kovilara and the devas serve as a metaphor for a monk's journey towards spiritual refuge and detachment from worldly desires, mirroring the devas' desire to escape the asuras and establish their own refuge."
+    },
+    {
+      "suttaid": "AN 7.7.66",
+      "question": "What was Sariputta's reflection on who a monk should respect and rely upon?",
+      "score": 0.95,
+      "answer": "According to AN 7.66, Sariputta reflected that a monk should respect and rely upon the Teacher (AN 7.66), Dhamma, the Sangha, the training, concentration, earnestness, and good will if he would abandon unwholesome ways and make wholesomeness become."
+    }
+  ]
+}

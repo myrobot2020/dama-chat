@@ -1,0 +1,37 @@
+{
+  "epoch": "5",
+  "cycle": "1",
+  "avg_score": 0.8099999999999999,
+  "results": [
+    {
+      "suttaid": "AN 5.25.250",
+      "question": "Explain the five drawbacks of being devoted to a single monk, detailing the role of the teacher's commentary.",
+      "score": 0.85,
+      "answer": "The five drawbacks of being devoted to a single monk include:\n\n1. Being expelled or cut off from the community (AN 5.22.211).\n2. Committing a corrupt offense (AN 5.22.211).\n3. Contracting a severe illness (AN 5.22.211).\n4. Feeling lost when dying and being reborn in a place of loss, hell, or other negative consequences after death (AN 5.22.211).\n\nAdditionally, the eight qualities that make a monk virtuous include:\n\n1. Virtue (moral conduct)\n2. Learning (much knowledge of the Buddha's teachings)\n3. Energetic and steadfast practice\n4. Dwelling in seclusion from mankind\n5. Mastering dislikes which arise\n6. Mastering fear which arises\n7. Attaining to the four jhana states\n8. Destroying the asavas (becoming liberated)\n\nThese qualities are mentioned in AN 8.58, and they provide a more comprehensive understanding of what it means to be a virtuous monk."
+    },
+    {
+      "suttaid": "AN 5.26.254",
+      "question": "What are the five kinds of stinginess, and how does the teacher's commentary explain the meanest one?",
+      "score": 0.65,
+      "answer": "According to the passages, there are five kinds of stinginess:\n\n1. Stinginess as to one's lodging (AN 5.254)\n2. Stinginess as to one's family (AN 5.254)\n3. Stinginess as to gains (AN 5.254)\n4. Stinginess as to fame (AN 5.254)\n5. Stinginess as to Dhamma (AN 5.254, considered the meanest)\n\nThe teacher's commentary explains that the meanest one is stinginess as to Dhamma because the Dhamma is of the greatest value among those mentioned."
+    },
+    {
+      "suttaid": "AN 7.7.65",
+      "question": "Explain the full metaphor of the celestial coral tree Kovilara and how the devas of different realms rejoice.",
+      "score": 0.85,
+      "answer": "The celestial coral tree (Kovilara) is a metaphor used in the Buddhist scriptures to describe the process of spiritual growth and liberation.\n\nAccording to AN 9.39, when a monk enters and abides in the first jhana, he thinks: \"Now that I have come to the refuge for the fearful, I will henceforth dwell by myself and have no dealings with Mara.\" Similarly, when a monk enters and abides in the second jhana, third jhana, fourth jhana, he thinks likewise, and Mara thinks likewise.\n\nIn this context, the \"refuge for the fearful\" refers to the state of spiritual liberation, where the individual has transcended the cycle of birth and death (samsara) and is no longer bound by the forces of Mara (the Evil One).\n\nThe celestial coral tree metaphor is also used in AN 4.4.36 to describe the process of spiritual growth. The Buddha says that a monk who possesses four qualities - virtue, guarding the sense faculties, moderation in eating, and watchfulness - is incapable of falling away from the path to Nibbana (enlightenment).\n\nIn this context, the \"celestial coral tree\" represents the state of spiritual liberation, where the individual has transcended the cycle of samsara and has achieved a state of complete freedom from the forces of Mara.\n\n(cAN 9.39) provides further commentary on the celestial coral tree metaphor, stating that when a monk enters and abides in the jhanas, he is said to have put a \"darkness about Mara\" (i.e., his spiritual progress has become so advanced that it is no longer possible for Mara to tempt him)."
+    },
+    {
+      "suttaid": "AN 7.7.66",
+      "question": "What seven qualities does Sariputta reflect on that a monk should respect and rely upon?",
+      "score": 0.85,
+      "answer": "According to the passage AN 7.66 (cAN 7.66), Sariputta reflects on seven qualities that a monk should respect and rely upon: \n\n1. The Teacher \n2. Dhamma\n3. Sangha\n4. Training\n5. Concentration\n6. Earnestness\n7. Good will"
+    },
+    {
+      "suttaid": "AN 20.1.95",
+      "question": "What does the Buddha explain to Vappa about the stopping of actions that cause pain and how it prevents new asavas?",
+      "score": 0.85,
+      "answer": "The Buddha explains to Vappa that the stopping of actions causing pain prevents new asavas by saying:\n\n\"if a monk enters and abides in the first jhana, then he is able to see the five aggregates \u2014 form, feeling, perception, volition, or consciousness \u2014 as impermanent, as suffering, as a disease, as a tumor, a dart, dark calamity and affliction, as something alien, disintegrating, empty, not self. And so he turns his mind away from such conditions and, having done so, brings the mind towards the deathless element, saying that this is the peace, this is the summit \u2014 namely the tranquilization of all conditioners (sabbasankharasamatha). This word 'samatha' is tranquilization \u2014 it is not insight; tranquilization of all conditioners, the renouncing of all bases, the destroying of craving, passionlessness, ending, the cool. Having brought the mind to the state of complete tranquilization, then he attains to asava-destruction.\"\n\n(cAN 9.36)"
+    }
+  ]
+}

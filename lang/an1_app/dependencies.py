@@ -1,3 +1,7 @@
+import os
+# Force HuggingFace to operate offline
+os.environ["HF_HUB_OFFLINE"] = "1"
+
 from functools import lru_cache
 from .utils.debug import dbg
 

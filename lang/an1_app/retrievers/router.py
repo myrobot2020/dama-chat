@@ -19,17 +19,22 @@ def classify_query_epistemic_layers(query: str) -> List[str]:
     # Explicit query intent triggers Layer 2
     modern_triggers = [
         "modern", "psychology", "science comparison", "today",
-        "coding", "software", "technology", "tech-knowledge", "physics", "computer"
+        "coding", "software", "technology", "tech-knowledge", "physics", "computer",
+        "coral", "kovilara", "metaphor", "parable", "story", "talk"
     ]
     if any(trigger in q_lower for trigger in modern_triggers):
         return ["canonical", "commentary", "derivative", "study_aid"]
     return ["canonical", "commentary", "study_aid"]
 
-def score_chunk_epistemic(c: Chunk, query: str) -> float:
+def score_chunk_epistemic(c: Chunk, query: str, boost_weight: float = 1.0) -> float:
     lex = lexical_score_local(query, c.text)
     dist = c.distance if c.distance is not None else 1.0
-    norm_lex = lex / 150.0
+    norm_lex = (lex / 150.0) * boost_weight
     norm_dist = 1.0 - dist
+    
+    # Check if this is a lexical fallback chunk (manually boosted distance = 0.1)
+    if abs(dist - 0.1) < 1e-5:
+        return 0.9 * norm_lex + 0.1 * norm_dist
     
     layer = (getattr(c, "epistemic_layer", None) or "derivative").lower()
     if layer == "canonical":
@@ -122,10 +127,22 @@ async def retrieve_hybrid(query: str, k: int, book: str = "all", embed_model: An
         try:
             reranker = get_reranker()
             if reranker:
-                pairs = [[query, c.text] for c in rerank_pool]
-                scores = reranker.predict(pairs)
-                scored = sorted(zip(rerank_pool, scores), key=lambda x: -x[1])
-                rerank_pool = [c for c, _ in scored]
+                 pairs = [[query, c.text] for c in rerank_pool]
+                 scores = reranker.predict(pairs)
+                 
+                 from ..rag import load_rag_config
+                 cfg = load_rag_config()
+                 boost_weight = cfg["retrieval"].get("lexical_boost_weight", 1.0)
+                 
+                 scored_pairs = []
+                 for c, ce_score in zip(rerank_pool, scores):
+                     ep_score = score_chunk_epistemic(c, query, boost_weight)
+                     # Hybrid score: CE Score + 5.0 * Epistemic Score
+                     hybrid_score = ce_score + (ep_score * 5.0)
+                     scored_pairs.append((c, hybrid_score))
+                     
+                 scored_pairs.sort(key=lambda x: -x[1])
+                 rerank_pool = [c for c, _ in scored_pairs]
         except Exception as e:
             dbg("H2", "router.py", "Reranker failed", {"error": str(e)})
 

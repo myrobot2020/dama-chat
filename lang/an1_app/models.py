@@ -1,6 +1,10 @@
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field, field_validator
 
+class ChatMessage(BaseModel):
+    role: str
+    content: str
+
 class Chunk(BaseModel):
     source: str = ""
     suttaid: str = ""
@@ -19,6 +23,7 @@ class QueryRequest(BaseModel):
         default="all",
         description="Books: an1/an2/an3/all.",
     )
+    history: Optional[List[ChatMessage]] = Field(default=None)
 
     @field_validator("book")
     @classmethod

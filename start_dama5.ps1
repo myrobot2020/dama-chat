@@ -28,8 +28,8 @@ if ($Diy) {
 
 $hostBind = if ($Global) { "0.0.0.0" } else { "127.0.0.1" }
 
-Write-Host "uvicorn an1_app:app --reload --host $hostBind --port $port"
+Write-Host "python -m uvicorn an1_app.main:app --app-dir lang --reload --host $hostBind --port $port"
 if ($Diy) { Write-Host "  DIY auth: DAMA_DIY_AUTH=1  (landing at /, chat at /app after login)" }
 if ($Global) { Write-Host "  Listening on all interfaces — use http://<this-machine>:$port/" }
 
-uvicorn an1_app.main:app --app-dir lang --reload --host $hostBind --port $port
+python -m uvicorn an1_app.main:app --app-dir lang --reload --host $hostBind --port $port

@@ -1,0 +1,37 @@
+{
+  "epoch": "1",
+  "cycle": "5",
+  "avg_score": 0.62,
+  "results": [
+    {
+      "suttaid": "AN 3.47",
+      "question": "What does the Buddha say about the three marks of the conditioned?",
+      "score": 0.65,
+      "answer": "The Buddha discusses the three marks of the conditioned in AN 3.47. According to the sutta, there are three marks of the conditioned:\n\n1. Its birth is apparent (AN 3.47)\n2. Its passing away is apparent\n3. Its changeability while it persists is apparent\n\nThese are described as the three marks of the conditioned.\n\nThere is no direct mention of the \"three marks of the unconditioned\" in AN 3.47, but rather a discussion on the reasons for the apparent loss and decrease of human beings, which is not directly related to the three marks of the conditioned."
+    },
+    {
+      "suttaid": "AN 4.20.194",
+      "question": "How does the 'men of the leopard's path' relate to the purification of moral conduct?",
+      "score": 0.95,
+      "answer": "The 'men of the leopard's path' are those who have not yet attained the purification of moral conduct (AN 4.20.194). They are characterized by their lack of understanding and application of the four factors of exertion for utter purification, specifically the factor of exertion for the utter purification of morals."
+    },
+    {
+      "suttaid": "AN 5.22.211",
+      "question": "What are the five consequences a monk should expect if they abuse or revile an Aryan?",
+      "score": 0.0,
+      "answer": "This query is not supported by the retrieved canonical or traditional commentary texts.\n\nHowever, according to cAN 5.22.211, a monk who abuses or reviles an Aryan can expect the following consequences:\n\n- Expulsion\n- A definite hindrance\n- Committing a foul offense\n- Being stricken by a grievous disease or illness\n- Dying muddled in thought\n\nThese disadvantages are mentioned as the negative consequences that may arise from abusing or reviling aryans."
+    },
+    {
+      "suttaid": "AN 5.22.213",
+      "question": "Why does failing in moral conduct lead to a loss of wealth according to the teacher's commentary?",
+      "score": 0.85,
+      "answer": "This query is not supported by the retrieved canonical or traditional commentary texts.\n\nHowever, according to the teacher's commentary (cAN 5.22.213), failing in moral conduct leads to a loss of wealth because of four disadvantages:\n\n1. He suffers loss of wealth due to neglect of duties.\n2. He gets a bad reputation for committing immoral acts such as killing animals, lying, cheating, stealing, seducing another's husband or wife, or being a drunkard.\n3. He lacks confidence and becomes ashamed of his actions, leading to social isolation.\n4. He suffers mental disturbances due to remorse, which can lead to senility at an early age.\n\nThis explanation is based on traditional commentary rather than direct canonical scripture."
+    },
+    {
+      "suttaid": "AN 5.25.250",
+      "question": "What are the five drawbacks of becoming devoted to a single monk?",
+      "score": 0.65,
+      "answer": "According to the passage AN 5.25.250, there are five drawbacks of becoming devoted to a single monk:\n\n1. The individual falls into an offense such that the Sa\u1e45gha suspends them (AN 5.25.250).\n2. They lose much of their faith in mendicants.\n3. They don't frequent other mendicants.\n4. They don't hear the true teaching.\n5. They fall away from the true teaching.\n\nThese are the five drawbacks mentioned in the passage."
+    }
+  ]
+}

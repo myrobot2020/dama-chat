@@ -1,0 +1,37 @@
+{
+  "epoch": "1",
+  "cycle": "4",
+  "avg_score": 0.62,
+  "results": [
+    {
+      "suttaid": "AN 3.47",
+      "question": "What does the Buddha say about the three marks of the conditioned?",
+      "score": 0.65,
+      "answer": "The Buddha says about the three marks of the conditioned (sankhata) in AN 3.47.\n\nThe three marks of the conditioned are:\n1. Its birth is apparent\n2. Its passing away is apparent\n3. Its changeability while it persists is apparent\n\nThere is no information provided by the Buddha about the three marks of the unconditioned (asankhata)."
+    },
+    {
+      "suttaid": "AN 4.20.194",
+      "question": "How does the 'men of the leopard's path' relate to the purification of moral conduct?",
+      "score": 0.85,
+      "answer": "The 'men of the leopard's path' relate to the purification of moral conduct as those who are restrained in body, speech, and mind, owing to the waning of ignorance and the arising of knowledge.\n\n(cAN AN 4.20.194)"
+    },
+    {
+      "suttaid": "AN 5.22.211",
+      "question": "What are the five consequences a monk should expect if they abuse or revile an Aryan?",
+      "score": 0.2,
+      "answer": "This query is not supported by the retrieved canonical or traditional commentary texts.\n\nNote: The provided passage from cAN 5.22.211 does mention \"the disadvantages for someone who abuses and reviles aryans\" but it lists them as \"expulsion, a definite hindrance, committing a foul offense, being stricken by a grievous disease or illness, or dying muddled in thought.\" It does not explicitly list five consequences."
+    },
+    {
+      "suttaid": "AN 5.22.213",
+      "question": "Why does failing in moral conduct lead to a loss of wealth according to the teacher's commentary?",
+      "score": 0.75,
+      "answer": "This query is not supported by the retrieved canonical or traditional commentary texts.\n\nNote: The provided passage from cAN 5.22.213 contains an explanation of the disadvantages (or \"losses\") associated with failing in moral conduct, but it does not directly answer why failing in moral conduct leads to a loss of wealth."
+    },
+    {
+      "suttaid": "AN 5.25.250",
+      "question": "What are the five drawbacks of becoming devoted to a single monk?",
+      "score": 0.65,
+      "answer": "The five drawbacks of becoming devoted to a single monk are:\n\n1. The individual falls into an offense such that the Sa\u1e45gha suspends them (AN 5.25.250).\n2. They lose much of their faith in mendicants and don't frequent other mendicants, they don't hear the true teaching, and they fall away from the true teaching.\n3. The individual falls into an offense such that the Sa\u1e45gha makes them sit at the end of the line (AN 5.25.250).\n4. The individual leaves for another region, disrobes, and passes away (AN 5.25.250).\n5. They don't frequent other mendicants, they don't hear the true teaching, and they fall away from the true teaching after the individual has passed away.\n\nNote: I've separated the suttas from the teacher commentary as per the rules."
+    }
+  ]
+}

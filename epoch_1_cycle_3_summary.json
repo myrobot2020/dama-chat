@@ -1,0 +1,37 @@
+{
+  "epoch": "1",
+  "cycle": "3",
+  "avg_score": 0.6359999999999999,
+  "results": [
+    {
+      "suttaid": "AN 3.47",
+      "question": "What does the Buddha say about the three marks of the conditioned?",
+      "score": 0.85,
+      "answer": "The Buddha says about the three marks of the conditioned as follows:\n\nIts birth is apparent, its passing away is apparent, its changeability while it persists is apparent.\n\n(cAN AN 3.47)"
+    },
+    {
+      "suttaid": "AN 4.20.194",
+      "question": "How does the 'men of the leopard's path' relate to the purification of moral conduct?",
+      "score": 0.85,
+      "answer": "The 'men of the leopard's path' relate to the purification of moral conduct by being those who are restrained in body, speech, and mind, owing to the waning of ignorance and the arising of knowledge.\n\n(cAN AN 4.20.194)"
+    },
+    {
+      "suttaid": "AN 5.22.211",
+      "question": "What are the five consequences a monk should expect if they abuse or revile an Aryan?",
+      "score": 0.33,
+      "answer": "This query is not supported by the retrieved canonical or traditional commentary texts.\n\nNote: The provided passage from cAN 5.22.211 does mention consequences for abusing or reviling aryans, but it does not explicitly list five consequences as requested. Instead, it mentions four disadvantages and two advantages."
+    },
+    {
+      "suttaid": "AN 5.22.213",
+      "question": "Why does failing in moral conduct lead to a loss of wealth according to the teacher's commentary?",
+      "score": 0.5,
+      "answer": "This query is not supported by the retrieved canonical or traditional commentary texts.\n\nNote: The provided passage contains a teacher's commentary explaining the disadvantages of failing in moral conduct, but it does not directly address why failing in moral conduct leads to a loss of wealth."
+    },
+    {
+      "suttaid": "AN 5.25.250",
+      "question": "What are the five drawbacks of becoming devoted to a single monk?",
+      "score": 0.65,
+      "answer": "The five drawbacks of becoming devoted to a single monk are:\n\n1. Losing much of faith in mendicants (AN 5.25.250)\n2. Not frequenting other mendicants (AN 5.25.250)\n3. Not hearing the true teaching (AN 5.25.250)\n4. Falling away from the true teaching (AN 5.25.250)\n5. The individual leaving for another region, disrobing, and passing away (AN 5.25.250)"
+    }
+  ]
+}

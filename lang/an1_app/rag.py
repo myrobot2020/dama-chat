@@ -164,20 +164,73 @@ async def run_rag(req: QueryRequest, embed_model: Any = None) -> Tuple[List[Chun
     k_val = cfg["retrieval"].get("k", 3)
     similarity_thresh = cfg["retrieval"].get("similarity_threshold", 0.85)
 
+    original_question = req.question
+    search_query = req.question
+
+    # 0.5 SuttaCentral Live API Quote Fetch
+    sc_live_chunk = None
+    live_keywords = ["live translation", "suttacentral quote", "live quote", "suttacentral text", "live text"]
+    if any(k in original_question.lower() for k in live_keywords):
+        target_sutta = _extract_target_sutta(original_question) or _extract_target_sutta(search_query)
+        if target_sutta:
+            try:
+                from .utils.suttacentral_tool import fetch_suttacentral_text
+                sc_text = fetch_suttacentral_text(target_sutta)
+                if sc_text:
+                    truncated_text = sc_text[:2500] + "\n... [truncated for length]" if len(sc_text) > 2500 else sc_text
+                    sc_live_chunk = Chunk(
+                        source="live_suttacentral",
+                        suttaid=target_sutta,
+                        commentary_id="",
+                        kind="sutta",
+                        book="",
+                        distance=0.0,
+                        text=f"LIVE SUTTACENTRAL TRANSLATION FOR {target_sutta}:\n{truncated_text}",
+                        epistemic_layer="canonical"
+                    )
+            except Exception as e:
+                dbg("H2", "rag.py", f"Failed to execute suttacentral tool: {e}")
+
+    # 0. Dialogue History Query Rewriting
+    if req.history and len(req.history) > 0:
+        llm_client = get_llm_client()
+        hist_text = ""
+        for msg in req.history:
+            hist_text += f"{msg.role.capitalize()}: {msg.content}\n"
+        
+        rewrite_prompt = f"""You are an expert dialogue state tracking and query rewriting agent for a Buddhist sutta search system.
+Given the following conversation history and the user's latest follow-up question, rewrite the follow-up question into a standalone, search-optimized query.
+The standalone query must preserve the exact subject (e.g., specific Sutta IDs like 'AN 3.47', terms, and context) without depending on prior turns.
+If the latest question is already standalone, return it exactly as is.
+
+Conversation History:
+{hist_text}
+Latest Follow-up Question: {req.question}
+
+Standalone Query (output ONLY the query, no conversational filler or quotes):"""
+        try:
+            rewritten = llm_client([{"role": "user", "content": rewrite_prompt}])
+            rewritten = rewritten.strip().strip('"').strip("'")
+            if rewritten:
+                search_query = rewritten
+                dbg("H2", "rag.py", f"Rewrote query: '{req.question}' -> '{search_query}'")
+        except Exception as e:
+            dbg("H2", "rag.py", f"Query rewriting failed: {e}")
+
     # 1. Retrieval Firewall (Hard Constraint & Dynamic Override)
-    target_sutta = _extract_target_sutta(req.question)
+    target_sutta = _extract_target_sutta(search_query)
     try:
         if target_sutta:
             # Enforce max_k <= 3 & strict single-source isolation
             req.k = min(k_val, 3)
-            raw_chunks = await retrieve_hybrid(req.question, req.k, req.book, embed_model)
+            raw_chunks = await retrieve_hybrid(search_query, req.k, req.book, embed_model)
             chunks = [c for c in raw_chunks if c.suttaid and norm_an_ref(c.suttaid) == target_sutta]
             # Safety fallback in case retrieval returned zero candidates for the specific ID
             if not chunks:
                 chunks = raw_chunks[:req.k]
         else:
             req.k = k_val
-            raw_chunks = await retrieve_hybrid(req.question, req.k, req.book, embed_model)
+            raw_chunks = await retrieve_hybrid(search_query, req.k, req.book, embed_model)
             # Filter by similarity threshold (similarity = 1.0 - distance)
             chunks = [c for c in raw_chunks if c.distance is None or (1.0 - c.distance) >= similarity_thresh]
             if not chunks:
@@ -186,6 +239,9 @@ async def run_rag(req: QueryRequest, embed_model: Any = None) -> Tuple[List[Chun
         dbg("H1", "rag.py", str(e)); return [], str(e)
     except Exception as e:
         dbg("H1", "rag.py", f"Retrieval failed: {e}"); return [], f"Retrieval error: {e}"
+
+    if sc_live_chunk:
+        chunks.insert(0, sc_live_chunk)
 
     if not req.use_llm: return chunks, ""
 
@@ -198,11 +254,16 @@ async def run_rag(req: QueryRequest, embed_model: Any = None) -> Tuple[List[Chun
 
     for c in llm_chunks:
         layer = (getattr(c, "epistemic_layer", None) or "derivative").lower()
-        lex_score = lexical_score_local(req.question, c.text)
+        lex_score = lexical_score_local(search_query, c.text)
         sem_similarity = (1.0 - c.distance) if c.distance is not None else 0.0
         
-        # A chunk is considered relevant if it has decent lexical match or high vector similarity
-        is_relevant = (lex_score >= 15.0) or (sem_similarity >= 0.40)
+        # Direct ID match logic: if the user explicitly asks for a sutta ID and the chunk matches it, it is 100% relevant
+        is_direct_id_match = False
+        if target_sutta and c.suttaid and norm_an_ref(c.suttaid) == target_sutta:
+            is_direct_id_match = True
+
+        # A chunk is considered relevant if it has decent lexical match, high vector similarity, or matches the targeted Sutta ID
+        is_relevant = (lex_score >= 15.0) or (sem_similarity >= 0.40) or is_direct_id_match
         
         if layer == "canonical" and is_relevant:
             has_l0_relevant = True
@@ -211,7 +272,7 @@ async def run_rag(req: QueryRequest, embed_model: Any = None) -> Tuple[List[Chun
 
     # If neither Layer 0 nor Layer 1 is relevant, trigger strict refusal immediately!
     if not has_l0_relevant and not has_l1_relevant:
-        dbg("H2", "rag.py", f"Refusal Scorer Gate: Neither Layer 0 nor Layer 1 has relevant chunks for query: '{req.question}'. Refusing.")
+        dbg("H2", "rag.py", f"Refusal Scorer Gate: Neither Layer 0 nor Layer 1 has relevant chunks for query: '{search_query}'. Refusing.")
         return [], "This query is not supported by the retrieved canonical or traditional commentary texts."
 
     # Dynamic labeling / extra instructions for Layer 1 only support
@@ -226,7 +287,7 @@ async def run_rag(req: QueryRequest, embed_model: Any = None) -> Tuple[List[Chun
     allowed_an, allowed_can = get_allowlists_from_chunks(llm_chunks)
 
     # 3. LLM Generation
-    system, user = build_rich_prompt(req.question, llm_chunks, req.book, allowed_an, allowed_can, extra_instr=extra_instructions)
+    system, user = build_rich_prompt(search_query, llm_chunks, req.book, allowed_an, allowed_can, extra_instr=extra_instructions)
     llm_client = get_llm_client()
     try:
         answer = llm_client([{"role": "system", "content": system}, {"role": "user", "content": user}])
@@ -237,7 +298,7 @@ async def run_rag(req: QueryRequest, embed_model: Any = None) -> Tuple[List[Chun
     bad = get_illegal_citations(answer, allowed_an, allowed_can)
     if bad:
         extra = f"Your previous draft used citations that are NOT allowed: {', '.join(bad)}. Regenerate the answer using ONLY the ALLOWED CITATIONS list."
-        system2, user2 = build_rich_prompt(req.question, llm_chunks, req.book, allowed_an, allowed_can, extra_instr=extra)
+        system2, user2 = build_rich_prompt(search_query, llm_chunks, req.book, allowed_an, allowed_can, extra_instr=extra)
         try:
             answer = llm_client([{"role": "system", "content": system2}, {"role": "user", "content": user2}])
         except Exception: pass
@@ -260,5 +321,36 @@ async def run_rag(req: QueryRequest, embed_model: Any = None) -> Tuple[List[Chun
     # If the answer is safe-fallback or too empty after safety gates, return strict fallback
     if not answer or len(answer) < 15:
         answer = "The provided excerpts do not contain information to answer this question."
+    else:
+        # SuttaCentral Verification Link tool for doubted suttas or source requests
+        # Classify intent using the LLM client
+        llm_client = get_llm_client()
+        intent_prompt = f"""Analyze the user's latest query to determine if they are requesting a canonical source link, verifying the discourse/sutta, expressing doubt about the statement, or asking where it is found in the suttas.
+Latest query: "{original_question}"
+
+Answer with ONLY "YES" if the user wants to see the source/link/verification/location of the sutta, or "NO" otherwise. Do not include any other words."""
+        is_source_request = False
+        try:
+            intent_resp = llm_client([{"role": "user", "content": intent_prompt}]).strip().upper()
+            is_source_request = "YES" in intent_resp
+            dbg("H2", "rag.py", f"Semantic Intent check for '{original_question}': {is_source_request} (Response: '{intent_resp}')")
+        except Exception as e:
+            dbg("H2", "rag.py", f"Semantic Intent classification failed: {e}")
+            # Fallback to simple keyword check if LLM call fails
+            q_lower = original_question.lower()
+            doubt_triggers = ["doubt", "verify", "sure", "source", "link", "real", "actual", "true", "suttacentral", "check", "where", "discourse"]
+            is_source_request = any(t in q_lower for t in doubt_triggers)
+
+        if is_source_request:
+            target_sutta = _extract_target_sutta(search_query) or _extract_target_sutta(original_question)
+            sutta_ids = [target_sutta] if target_sutta else list(set(c.suttaid for c in chunks if c.suttaid))
+            from .utils.strings import construct_sc_url
+            links = []
+            for sid in sutta_ids:
+                url = construct_sc_url(sid)
+                if url:
+                    links.append(f"[{sid}]({url})")
+            if links:
+                answer += f"\n\n---\n**SuttaCentral Verification:** You can verify this discourse directly on SuttaCentral: {', '.join(links)}"
 
     return chunks, answer

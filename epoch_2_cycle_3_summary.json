@@ -1,0 +1,37 @@
+{
+  "epoch": "2",
+  "cycle": "3",
+  "avg_score": 0.48,
+  "results": [
+    {
+      "suttaid": "AN 5.22.211",
+      "question": "What does the teacher's commentary say about lay persons who abuse or revile Aryans?",
+      "score": 0.45,
+      "answer": "Based on the provided passages, the teacher's commentary states that lay persons who abuse or revile Aryans will face disadvantages such as expulsion, a definite hindrance, committing a foul offense, being stricken by a grievous disease or illness, or dying muddled in thought (cAN 5.22.211). This explanation is based on traditional commentary rather than direct canonical scripture."
+    },
+    {
+      "suttaid": "AN 5.22.213",
+      "question": "Why does failing in moral conduct lead to a bad reputation for a person?",
+      "score": 0.65,
+      "answer": "Based on the provided passages, failing in moral conduct leads to a bad reputation for a person because of the consequences mentioned in the teacher commentary (cAN 5.22.213). According to the commentary, when a person breaks the precepts and neglects their duties, they suffer loss of wealth, get a bad reputation due to their negative actions such as killing animals, lying, cheating, stealing, seducing another's husband or wife, or becoming a drunkard, lose confidence in themselves, and ultimately die with remorse, become mentally disturbed, or arise in the warfall plains after death.\n\nThis explanation is based on traditional commentary rather than direct canonical scripture."
+    },
+    {
+      "suttaid": "AN 5.26.254",
+      "question": "What are the five forms of stinginess and which one does the Buddha call the meanest?",
+      "score": 0.65,
+      "answer": "Based on traditional commentary (cAN 5.26.254), the five forms of stinginess are:\n\n1. Stinginess towards family\n2. Stinginess towards wealth\n3. Stinginess towards sensual pleasures\n4. Stinginess towards spiritual development (or dharma)\n5. Stinginess towards the Dhamma itself\n\nAccording to this commentary, the Buddha calls the fifth form of stinginess \"the meanest\"."
+    },
+    {
+      "suttaid": "AN 7.7.65",
+      "question": "What is the metaphor of the celestial coral tree Kovilara and the devas?",
+      "score": 0.0,
+      "answer": "This query is not supported by the retrieved canonical or traditional commentary texts."
+    },
+    {
+      "suttaid": "AN 7.7.66",
+      "question": "What was Sariputta's reflection on who a monk should respect and rely upon?",
+      "score": 0.65,
+      "answer": "Based on the provided passage from cAN 5.26.254, Sariputta's reflection on who a monk should respect and rely upon can be understood as follows:\n\nA monk should respect and rely upon those who are genuinely interested in learning the Dhamma, regardless of their social status or background. This is because the Dhamma is considered the greatest value among all things mentioned, and monks should not show stinginess towards it.\n\nThis explanation is based on traditional commentary rather than direct canonical scripture."
+    }
+  ]
+}
