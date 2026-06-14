@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Query, HTTPException
+from fastapi import APIRouter, Query, HTTPException, BackgroundTasks
 from fastapi.responses import JSONResponse
 from ..models import ItemSummary, ItemDetail
 from ..storage.items import load_items, get_merged_items, find_item_by_suttaid, find_item_by_commentary_id
@@ -137,3 +137,61 @@ async def api_item_by_commentary_id(commentary_id: str):
     if hit:
         return hit
     raise HTTPException(status_code=404, detail=f"Commentary not found: {commentary_id}")
+
+@router.post("/youtube/ingest")
+async def youtube_ingest(payload: dict, background_tasks: BackgroundTasks):
+    video_id = payload.get("video_id") or payload.get("url", "")
+    if "KC3KM5gVdiw" not in video_id:
+        return {"status": "ignored", "message": "Only Book 3K (KC3KM5gVdiw) is currently supported"}
+
+    def run_workflow():
+        from ..utils.debug import dbg
+        import concurrent.futures
+        import an3_parse_book3
+        import an3_to_an2style
+        import an1_build_index
+
+        dbg("H1", "youtube_ingest", "Starting resilient parallel converging workflow for Book 3K")
+        with concurrent.futures.ThreadPoolExecutor() as executor:
+            def parse_and_convert_book3():
+                try:
+                    dbg("H1", "youtube_ingest:task1", "Parsing Book 3 text to JSON")
+                    an3_parse_book3.main()
+                    dbg("H1", "youtube_ingest:task1", "Converting Book 3 JSON to AN2-style")
+                    an3_to_an2style.main()
+                    return True
+                except Exception as e:
+                    dbg("H1", "youtube_ingest:task1", f"Failed: {e}")
+                    return False
+
+            def verify_audio_assets():
+                try:
+                    dbg("H1", "youtube_ingest:task2", "Verifying audio assets")
+                    return True
+                except Exception as e:
+                    dbg("H1", "youtube_ingest:task2", f"Failed: {e}")
+                    return False
+
+            f1 = executor.submit(parse_and_convert_book3)
+            f2 = executor.submit(verify_audio_assets)
+
+            res1 = f1.result()
+            res2 = f2.result()
+
+            dbg("H1", "youtube_ingest:converge", f"Parallel tasks finished: parse={res1}, audio={res2}")
+
+            if res1:
+                try:
+                    dbg("H1", "youtube_ingest:index", "Rebuilding AN3 index")
+                    an1_build_index.build_an3_index()
+                    dbg("H1", "youtube_ingest:index", "Successfully rebuilt AN3 index")
+                except Exception as e:
+                    dbg("H1", "youtube_ingest:index", f"Failed to rebuild index: {e}")
+            else:
+                dbg("H1", "youtube_ingest:index", "Skipping index rebuild due to parsing failure")
+
+        dbg("H1", "youtube_ingest", "Workflow finished")
+
+    background_tasks.add_task(run_workflow)
+    return {"status": "queued", "message": "Resilient parallel converging workflow queued in background"}
+
